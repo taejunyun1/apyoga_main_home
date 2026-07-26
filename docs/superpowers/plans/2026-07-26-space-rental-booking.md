@@ -1,4 +1,6 @@
-# A.P YOGA 공간 대관 예약 서비스 Implementation Plan
+# 대체됨: A.P YOGA 공간 대관 예약 서비스 Implementation Plan
+
+> 이 계획은 대관 전용 구조를 전제로 작성됐다. 통합 운영 플랫폼과 1단계 랜딩·공간 대관 MVP를 위한 새 계획이 이를 대체한다.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
