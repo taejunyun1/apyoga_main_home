@@ -7,24 +7,60 @@ type FullScreenMenuProps = {
 };
 
 export function FullScreenMenu({ open, onClose }: FullScreenMenuProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
 
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const background = document.querySelector<HTMLElement>("[data-menu-background]");
+    background?.setAttribute("inert", "");
+    background?.setAttribute("aria-hidden", "true");
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     closeButtonRef.current?.focus();
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      background?.removeAttribute("inert");
+      background?.removeAttribute("aria-hidden");
+      returnFocusRef.current?.focus();
+    };
   }, [onClose, open]);
 
   if (!open) return null;
 
   return (
-    <div className="full-screen-menu" role="dialog" aria-modal="true" aria-label="Site menu">
+    <div ref={dialogRef} className="full-screen-menu" role="dialog" aria-modal="true" aria-label="Site menu" tabIndex={-1}>
       <div className="full-screen-menu__topline">
         <span>A.P YOGA</span>
         <button ref={closeButtonRef} type="button" onClick={onClose} aria-label="메뉴 닫기">
