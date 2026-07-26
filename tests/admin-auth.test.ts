@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ADMIN_PASSWORD_MAX_LENGTH,
   adminSessionCookie,
   hashAdminPassword,
   parseAdminCookie,
@@ -13,8 +14,8 @@ describe("admin authentication", () => {
   });
 
   it("accepts only the configured single username and password hash", async () => {
-    const ADMIN_PASSWORD_HASH = await hashAdminPassword("correct horse");
-    await expect(verifyAdminCredentials("admin", "correct horse", {
+    const ADMIN_PASSWORD_HASH = await hashAdminPassword("yoga2026");
+    await expect(verifyAdminCredentials("admin", "yoga2026", {
       ADMIN_USERNAME: "admin",
       ADMIN_PASSWORD_HASH,
     })).resolves.toBe(true);
@@ -22,7 +23,20 @@ describe("admin authentication", () => {
       ADMIN_USERNAME: "admin",
       ADMIN_PASSWORD_HASH,
     })).resolves.toBe(false);
-    await expect(verifyAdminCredentials("other", "correct horse", {
+    await expect(verifyAdminCredentials("other", "yoga2026", {
+      ADMIN_USERNAME: "admin",
+      ADMIN_PASSWORD_HASH,
+    })).resolves.toBe(false);
+  });
+
+  it("allows a simple password of up to eight characters only", async () => {
+    const ADMIN_PASSWORD_HASH = await hashAdminPassword("yoga2026");
+    expect(ADMIN_PASSWORD_MAX_LENGTH).toBe(8);
+    await expect(verifyAdminCredentials("admin", "yoga2026", {
+      ADMIN_USERNAME: "admin",
+      ADMIN_PASSWORD_HASH,
+    })).resolves.toBe(true);
+    await expect(verifyAdminCredentials("admin", "yoga20260", {
       ADMIN_USERNAME: "admin",
       ADMIN_PASSWORD_HASH,
     })).resolves.toBe(false);

@@ -1,5 +1,6 @@
 const ADMIN_COOKIE_NAME = "ap_space_admin";
 const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
+export const ADMIN_PASSWORD_MAX_LENGTH = 8;
 
 export interface AdminCredentialSecrets {
   ADMIN_USERNAME: string;
@@ -27,6 +28,7 @@ export async function hashAdminPassword(password: string): Promise<string> {
 }
 
 export async function verifyAdminCredentials(username: string, password: string, secrets: AdminCredentialSecrets): Promise<boolean> {
+  if (password.length > ADMIN_PASSWORD_MAX_LENGTH) return false;
   const passwordHash = await hashAdminPassword(password);
   return secureEqual(username, secrets.ADMIN_USERNAME) && secureEqual(passwordHash, secrets.ADMIN_PASSWORD_HASH.toLowerCase());
 }

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+const adminPasswordMaxLength = 8;
+
 type AdminLoginPageProps = {
   onAuthenticated: () => void;
 };
@@ -43,7 +45,7 @@ export function AdminLoginPage({ onAuthenticated }: AdminLoginPageProps) {
         </label>
         <label>
           비밀번호
-          <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+          <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required maxLength={adminPasswordMaxLength} />
         </label>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="admin-primary-button" type="submit" disabled={submitting}>
