@@ -18,6 +18,7 @@ describe("retention cleanup", () => {
 
     expect(queries).toHaveLength(3);
     expect(queries[0]).toContain("DELETE FROM email_deliveries");
+    expect(queries[0]).toContain("datetime(?)");
     expect(queries[1]).toContain("DELETE FROM audit_logs");
     expect(queries[2]).toContain("DELETE FROM space_bookings");
   });

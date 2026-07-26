@@ -86,4 +86,14 @@ describe("admin space API", () => {
 
     expect(response?.status).toBe(400);
   });
+
+  it("rejects an impossible blocked-slot calendar date", async () => {
+    const response = await handleApiRequest(new Request("https://example.test/api/admin/space/blocked-slots", {
+      method: "POST",
+      headers: { Cookie: "ap_space_admin=opaque" },
+      body: JSON.stringify({ bookingDate: "2026-02-31" }),
+    }), { ...env, DB: dbWith({ session: true }) });
+
+    expect(response?.status).toBe(400);
+  });
 });
