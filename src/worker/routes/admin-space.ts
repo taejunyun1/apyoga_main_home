@@ -31,6 +31,17 @@ function optionalString(value: unknown, maximum = 2000): string | undefined {
   return typeof value === "string" && value.trim().length <= maximum ? value.trim() : undefined;
 }
 
+function optionalInputString(input: Record<string, unknown>, key: string, maximum = 2000): { valid: boolean; value?: string } {
+  if (!(key in input)) return { valid: true };
+  const value = input[key];
+  if (typeof value !== "string" || value.trim().length > maximum) return { valid: false };
+  return { valid: true, value: value.trim() };
+}
+
+function isActiveBookingConflict(error: unknown): boolean {
+  return error instanceof Error && /UNIQUE constraint failed: space_bookings\.booking_date, space_bookings\.time_slot_id/i.test(error.message);
+}
+
 function validDate(value: string | null): value is string {
   if (value === null || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00.000Z`);
@@ -81,12 +92,27 @@ async function mutateBooking(request: Request, env: Env, id: string, action: Sta
   const booking = await getBooking(env.DB, id);
   if (!booking) return json({ error: "Not found" }, 404);
   const input = request.method === "POST" ? asRecord(await request.json().catch(() => ({}))) : {};
-  const adminNote = optionalString(input.adminNote);
-  const rejectionReason = optionalString(input.rejectionReason);
+  const adminNoteInput = optionalInputString(input, "adminNote");
+  const rejectionReasonInput = optionalInputString(input, "rejectionReason");
+  if (!adminNoteInput.valid || !rejectionReasonInput.valid) return json({ error: "Invalid booking update" }, 400);
+  const adminNote = adminNoteInput.value;
+  const rejectionReason = rejectionReasonInput.value;
   const status = action === "approve" ? "approved" : action === "reject" ? "rejected" : action === "cancel" ? "cancelled" : "completed";
-  await env.DB.prepare(
-    "UPDATE space_bookings SET status = ?, admin_note = COALESCE(?, admin_note), rejection_reason = COALESCE(?, rejection_reason), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-  ).bind(status, adminNote ?? null, rejectionReason ?? null, id).run();
+  const allowedCurrentStatuses: Record<StatusAction, SpaceBookingStatus[]> = {
+    approve: ["pending"],
+    reject: ["pending"],
+    cancel: ["pending", "approved"],
+    complete: ["approved"],
+  };
+  if (!allowedCurrentStatuses[action].includes(booking.status)) return json({ error: "Invalid booking status transition" }, 409);
+  try {
+    await env.DB.prepare(
+      "UPDATE space_bookings SET status = ?, admin_note = COALESCE(?, admin_note), rejection_reason = COALESCE(?, rejection_reason), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+    ).bind(status, adminNote ?? null, rejectionReason ?? null, id).run();
+  } catch (error) {
+    if (isActiveBookingConflict(error)) return json({ error: "Selected time slot already has an active booking" }, 409);
+    throw error;
+  }
   const changed: BookingRow = { ...booking, status };
   await audit(env.DB, `booking_${action}`, "space_booking", id, { status, adminNote, rejectionReason });
   const email = await applicantEmail(env, changed, `booking_${status}`);
@@ -97,9 +123,11 @@ async function updateBooking(request: Request, env: Env, id: string): Promise<Re
   const booking = await getBooking(env.DB, id);
   if (!booking) return json({ error: "Not found" }, 404);
   const input = asRecord(await request.json().catch(() => ({})));
-  const adminNote = optionalString(input.adminNote);
-  const rejectionReason = optionalString(input.rejectionReason);
-  if (adminNote === undefined && rejectionReason === undefined) return json({ error: "Invalid booking update" }, 400);
+  const adminNoteInput = optionalInputString(input, "adminNote");
+  const rejectionReasonInput = optionalInputString(input, "rejectionReason");
+  if (!adminNoteInput.valid || !rejectionReasonInput.valid || (adminNoteInput.value === undefined && rejectionReasonInput.value === undefined)) return json({ error: "Invalid booking update" }, 400);
+  const adminNote = adminNoteInput.value;
+  const rejectionReason = rejectionReasonInput.value;
   await env.DB.prepare(
     "UPDATE space_bookings SET admin_note = COALESCE(?, admin_note), rejection_reason = COALESCE(?, rejection_reason), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
   ).bind(adminNote ?? null, rejectionReason ?? null, id).run();
