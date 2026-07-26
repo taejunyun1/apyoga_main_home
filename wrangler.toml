@@ -25,9 +25,9 @@ SITE_URL = "https://apyoga.co.kr"
 crons = ["0 3 * * *"]
 
 [[routes]]
-pattern = "apyoga.co.kr"
-custom_domain = true
+pattern = "apyoga.co.kr/*"
+zone_name = "apyoga.co.kr"
 
 [[routes]]
-pattern = "www.apyoga.co.kr"
-custom_domain = true
+pattern = "www.apyoga.co.kr/*"
+zone_name = "apyoga.co.kr"
