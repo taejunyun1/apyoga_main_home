@@ -1,8 +1,40 @@
+import { useState } from "react";
+import { ClassAccordion } from "./components/ClassAccordion";
+import { Footer } from "./components/Footer";
+import { FullScreenMenu } from "./components/FullScreenMenu";
+import { HeroSection } from "./components/HeroSection";
+import { RentalSection } from "./components/RentalSection";
+import { SiteHeader } from "./components/SiteHeader";
+import { StudioSection } from "./components/StudioSection";
+import { ThisWeek } from "./components/ThisWeek";
+
 function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [classNotice, setClassNotice] = useState(false);
+
+  const announceClassNotice = () => {
+    setClassNotice(true);
+  };
+
   return (
-    <main className="app-shell">
-      <h1>A.P YOGA 공간 대관</h1>
-      <p>공간 대관 서비스를 준비하고 있습니다.</p>
+    <main className="site-shell">
+      <SiteHeader onOpenMenu={() => setMenuOpen(true)} onClassNotice={announceClassNotice} />
+      <HeroSection />
+      <ThisWeek />
+      <StudioSection />
+      <ClassAccordion onClassNotice={announceClassNotice} />
+      <RentalSection />
+      <Footer />
+      <FullScreenMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <p className="sr-only" role="status" aria-live="polite">
+        {classNotice ? "수업 예약 준비 중" : ""}
+      </p>
+      {classNotice && (
+        <div className="class-notice" role="status">
+          <p>수업 예약 준비 중</p>
+          <button type="button" onClick={() => setClassNotice(false)} aria-label="안내 닫기">×</button>
+        </div>
+      )}
     </main>
   );
 }
