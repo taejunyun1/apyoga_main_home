@@ -1,4 +1,6 @@
-# A.P YOGA 랜딩 및 공간 대관 MVP Implementation Plan
+# 대체됨: A.P YOGA 랜딩 및 공간 대관 MVP Implementation Plan
+
+> 이 계획은 통합 운영 플랫폼 설계를 전제로 작성됐다. 무료 대관 MVP와 기존 수업 예약 API 어댑터 원칙을 반영한 새 계획이 이를 대체한다.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
