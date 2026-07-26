@@ -25,6 +25,28 @@ img { display: block; width: 100%; }
 
 .site-shell { overflow: clip; }
 
+.hero-schedule-shell { position: relative; background: #f3f2ee; }
+.hero-schedule-shell .hero-section { position: sticky; top: 0; z-index: 0; }
+
+.scroll-schedule-overlay {
+  position: relative;
+  z-index: 1;
+  margin-top: -10svh;
+  padding: 1.35rem clamp(1.25rem, 3.4vw, 4.5rem) 0;
+  background: #ffd34e;
+  background-image: linear-gradient(118deg, #ffd34e 0%, #ffe596 48%, #ffd34e 100%);
+  color: #171717;
+}
+.scroll-schedule-overlay__topline { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: clamp(3.25rem, 7vw, 6rem); font-family: var(--font-display); font-size: .63rem; letter-spacing: .025em; }
+.scroll-schedule-overlay__topline p { margin: 0; }
+.scroll-schedule-overlay__topline a { color: inherit; text-decoration: none; }
+.scroll-schedule-overlay h2 { margin: 0 0 clamp(2.3rem, 5vw, 5rem); font-size: clamp(3.8rem, 9vw, 10rem); line-height: .78; }
+.scroll-schedule-overlay__grid { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #171717; }
+.scroll-schedule-overlay__grid article { min-height: 10.5rem; padding: 1rem 1rem 1.35rem; border-right: 1px solid #171717; }
+.scroll-schedule-overlay__grid article:last-child { border-right: 0; }
+.scroll-schedule-overlay__grid h3 { margin: 0 0 3.7rem; font-family: var(--font-display); font-size: .64rem; font-weight: 500; letter-spacing: .025em; }
+.scroll-schedule-overlay__grid p { margin: 0; white-space: pre-line; font-size: .72rem; line-height: 1.55; }
+
 .site-header,
 .section-topline,
 .split-section,
@@ -153,6 +175,63 @@ img { display: block; width: 100%; }
 
 button:focus-visible, a:focus-visible { outline: 2px solid #171717; outline-offset: 4px; }
 
+.rental-page { min-height: 100svh; background: #faf9f6; color: #171717; }
+.rental-page__header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #171717; padding: 1.45rem clamp(1.25rem, 3.4vw, 4.5rem); font-family: var(--font-display); font-size: .68rem; letter-spacing: .06em; }
+.rental-page__header a { color: inherit; text-decoration: none; }
+.rental-page__header a:first-child { font-size: .83rem; font-weight: 500; }
+.rental-page__layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(24rem, .9fr); min-height: calc(100svh - 4.5rem); }
+.booking-calendar { display: flex; min-height: 100%; padding: clamp(2.5rem, 6.6vw, 7rem) clamp(1.25rem, 6vw, 8rem); flex-direction: column; border-right: 1px solid #171717; background: #f3f2ee; }
+.rental-eyebrow { margin: 0 0 clamp(3rem, 7vw, 7rem); color: #7c8872; font-family: var(--font-display); font-size: .63rem; font-weight: 500; letter-spacing: .05em; }
+.booking-calendar h1 { max-width: none; margin: 0; font-family: var(--font-display); font-size: clamp(3.3rem, 5.1vw, 6rem); font-weight: 400; letter-spacing: -.065em; line-height: .87; }
+.booking-calendar__month { margin: auto 0 1.3rem; padding-top: 4rem; font-family: var(--font-display); font-size: 1rem; letter-spacing: -.02em; }
+.booking-calendar__weekdays, .booking-calendar__days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.booking-calendar__weekdays { border-top: 1px solid #171717; border-bottom: 1px solid #171717; font-family: var(--font-display); font-size: .58rem; letter-spacing: .02em; }
+.booking-calendar__weekdays span { padding: .7rem .35rem; text-align: center; }
+.booking-calendar__days { border-bottom: 1px solid #171717; }
+.booking-calendar__days > * { aspect-ratio: 1; }
+.booking-calendar__days button { position: relative; border: 0; border-right: 1px solid rgba(23,23,23,.22); border-bottom: 1px solid rgba(23,23,23,.22); background: transparent; font-family: var(--font-display); font-size: clamp(.76rem, 1.3vw, 1rem); transition: background-color .18s ease, color .18s ease; }
+.booking-calendar__days button:nth-child(7n) { border-right: 0; }
+.booking-calendar__days button:hover:not(:disabled), .booking-calendar__days button.is-selected { background: #ffd34e; }
+.booking-calendar__days button:disabled { cursor: not-allowed; color: #9d9c98; text-decoration: line-through; }
+.booking-calendar__note { margin: 1.15rem 0 0; color: #5c5c5a; font-size: .75rem; line-height: 1.5; }
+.rental-page__request { padding: clamp(2.5rem, 5vw, 5.5rem) clamp(1.25rem, 4.4vw, 5rem); }
+.time-slot-selector { padding-bottom: 4rem; border-bottom: 1px solid #171717; }
+.time-slot-selector h2, .space-booking-form h2 { margin: 0 0 1.45rem; font-family: var(--font-display); font-size: clamp(2.2rem, 3.3vw, 4rem); font-weight: 400; letter-spacing: -.055em; line-height: .9; }
+.time-slot-selector .rental-eyebrow, .space-booking-form .rental-eyebrow { margin-bottom: 1.25rem; }
+.time-slot-selector__list { display: grid; border-top: 1px solid #171717; }
+.time-slot-selector__list button { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: baseline; border: 0; border-bottom: 1px solid #171717; padding: .9rem 0; background: transparent; text-align: left; }
+.time-slot-selector__list span { font-family: var(--font-display); font-size: 1rem; letter-spacing: -.02em; }
+.time-slot-selector__list strong { font-family: var(--font-body); font-size: .75rem; font-weight: 400; }
+.time-slot-selector__list small { grid-column: 1 / -1; color: #617057; font-size: .68rem; }
+.time-slot-selector__list button.is-selected { background: #ffd34e; padding-inline: .55rem; }
+.time-slot-selector__list button:disabled { cursor: not-allowed; color: #8c8b88; }
+.time-slot-selector__list button:disabled small { color: #8c8b88; text-decoration: underline; text-underline-offset: .18rem; }
+.form-hint, .form-error, .form-status { margin: 0; font-size: .78rem; line-height: 1.55; }
+.form-error, .form-status.is-error { color: #9c351e; }
+.form-inline-error { color: #9c351e; font-size: .64rem; line-height: 1.35; }
+.space-booking-form { padding-top: 4rem; }
+.space-booking-form__summary { display: grid; grid-template-columns: 1fr auto; gap: .55rem 1.2rem; margin-bottom: 2rem; border-top: 1px solid #171717; border-bottom: 1px solid #171717; padding: .85rem 0; font-size: .72rem; }
+.space-booking-form__summary span { color: #5c5c5a; }
+.space-booking-form__summary strong { font-family: var(--font-display); font-weight: 500; }
+.space-booking-form__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.space-booking-form label { display: grid; gap: .45rem; font-size: .72rem; }
+.space-booking-form__wide { grid-column: 1 / -1; }
+.space-booking-form input:not([type="checkbox"]), .space-booking-form textarea { width: 100%; border: 0; border-bottom: 1px solid #171717; border-radius: 0; padding: .55rem 0; background: transparent; color: #171717; font: inherit; font-size: .9rem; outline: 0; }
+.space-booking-form textarea { resize: vertical; }
+.space-booking-form input:not([type="checkbox"]):focus, .space-booking-form textarea:focus { border-bottom-width: 2px; }
+.space-booking-form__honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.turnstile-placeholder { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.8rem; border: 1px solid #7c8872; padding: .7rem .8rem; color: #52604a; font-size: .7rem; line-height: 1.45; }
+.turnstile-placeholder span { font-family: var(--font-display); }
+.turnstile-placeholder small { font-size: inherit; text-align: right; }
+.space-booking-form__consents { display: grid; gap: .65rem; margin: 1.5rem 0; border: 0; border-top: 1px solid #171717; border-bottom: 1px solid #171717; padding: .95rem 0; }
+.space-booking-form__consents legend { padding: 0; margin-bottom: .7rem; font-family: var(--font-display); font-size: .68rem; }
+.space-booking-form__consents label { display: flex; align-items: flex-start; gap: .5rem; font-size: .72rem; line-height: 1.4; }
+.space-booking-form__consents input { margin: .08rem 0 0; accent-color: #7c8872; }
+.form-status { min-height: 1.25rem; margin-bottom: .9rem; }
+.rental-submit { width: 100%; border: 0; padding: 1rem; background: #7c8872; color: #faf9f6; font-family: var(--font-display); font-size: .75rem; letter-spacing: .035em; text-align: left; }
+.rental-submit span { float: right; font-size: 1rem; }
+.rental-submit:disabled { cursor: wait; opacity: .7; }
+
 @media (max-width: 760px) {
   .site-header { padding-top: 1.15rem; }
   .site-header__actions { gap: .9rem; }
@@ -185,8 +264,25 @@ button:focus-visible, a:focus-visible { outline: 2px solid #171717; outline-offs
   .site-footer__bottom { flex-wrap: wrap; }
   .site-footer__bottom a:last-child { width: 100%; }
   .full-screen-menu__nav a { grid-template-columns: 2rem 1fr auto; font-size: clamp(3.2rem, 16vw, 5.5rem); }
+  .hero-schedule-shell .hero-section { position: relative; }
+  .scroll-schedule-overlay { margin-top: 0; }
+  .scroll-schedule-overlay__topline { padding-bottom: 3rem; }
+  .scroll-schedule-overlay h2 { font-size: clamp(4rem, 20vw, 6.7rem); }
+  .scroll-schedule-overlay__grid { display: block; border-bottom: 1px solid #171717; }
+  .scroll-schedule-overlay__grid article { display: grid; min-height: 0; grid-template-columns: 4.2rem 1fr; gap: .6rem; padding: .95rem 0; border-right: 0; border-bottom: 1px solid #171717; }
+  .scroll-schedule-overlay__grid article:last-child { border-bottom: 0; }
+  .scroll-schedule-overlay__grid h3 { margin: 0; }
+  .rental-page__layout { display: block; }
+  .booking-calendar { min-height: 0; border-right: 0; border-bottom: 1px solid #171717; }
+  .booking-calendar__month { margin-top: 4.5rem; }
+  .rental-page__request { padding-bottom: 4rem; }
+  .space-booking-form__fields { grid-template-columns: 1fr; }
+  .space-booking-form__wide { grid-column: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .hero-schedule-shell .hero-section { position: relative; }
+  .scroll-schedule-overlay { margin-top: 0; }
+  .booking-calendar__days button { transition: none; }
 }

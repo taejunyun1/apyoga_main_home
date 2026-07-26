@@ -4,9 +4,10 @@ import { Footer } from "./components/Footer";
 import { FullScreenMenu } from "./components/FullScreenMenu";
 import { HeroSection } from "./components/HeroSection";
 import { RentalSection } from "./components/RentalSection";
+import { ScrollScheduleOverlay } from "./components/ScrollScheduleOverlay";
 import { SiteHeader } from "./components/SiteHeader";
 import { StudioSection } from "./components/StudioSection";
-import { ThisWeek } from "./components/ThisWeek";
+import { RentalPage } from "./features/public/RentalPage";
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -16,12 +17,16 @@ function App() {
     setClassNotice(true);
   };
 
+  if (window.location.pathname === "/reservation/rental") return <RentalPage />;
+
   return (
     <main className="site-shell">
       <div className="site-content" data-menu-background>
         <SiteHeader onOpenMenu={() => setMenuOpen(true)} onClassNotice={announceClassNotice} />
-        <HeroSection />
-        <ThisWeek />
+        <div className="hero-schedule-shell">
+          <HeroSection />
+          <ScrollScheduleOverlay />
+        </div>
         <StudioSection />
         <ClassAccordion onClassNotice={announceClassNotice} />
         <RentalSection />

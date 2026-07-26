@@ -7,8 +7,8 @@ export function RentalSection() {
         <p>
           Our warm, open studio is available for thoughtful gatherings, independent practice, and small creative sessions.
         </p>
-        <a className="text-link" href="mailto:apyoga.app@gmail.com?subject=Space%20rental%20enquiry">
-          ENQUIRE ABOUT THE SPACE <span aria-hidden="true">↗</span>
+        <a className="text-link" href="/reservation/rental">
+          RENT THE SPACE <span aria-hidden="true">↗</span>
         </a>
       </div>
       <div className="split-section__image media-fallback" role="img" aria-label="Space rental image placeholder">

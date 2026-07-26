@@ -12,7 +12,7 @@ export const menuItems: readonly MenuItem[] = [
   { label: "Studio", href: "#studio" },
   { label: "Schedule", href: "#schedule" },
   { label: "Classes", href: "#classes" },
-  { label: "Space Rental", href: "#rental" },
+  { label: "Space Rental", href: "/reservation/rental" },
   { label: "Contact", href: "mailto:apyoga.app@gmail.com" },
   { label: "Instagram", href: "https://www.instagram.com/apyoga.studio/", external: true },
 ];
