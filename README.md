@@ -1,5 +1,7 @@
 # A.P YOGA Space
 
+무료 공간 대관 MVP입니다. 공개 랜딩·대관 신청과 `/admin` 대관 운영만 포함하며, 기존 수업 예약/CRM은 연결하지 않습니다.
+
 ## Development requirements
 
 Node.js 20 or later is required. The development baseline is Node 20 LTS, with
@@ -9,3 +11,50 @@ Vite 6.3.5 (which supports Node 20) and Wrangler 4.38.0 (which supports Node
 After provisioning the new `ap-yoga-space` D1 database, replace the placeholder
 `database_id` in `wrangler.toml` with the UUID returned by `wrangler d1 create
 ap-yoga-space`. The contract smoke check accepts that real UUID.
+
+## Preview-first release runbook
+
+This project deliberately ships no credentials. Copy `.dev.vars.example` to a private `.dev.vars` for local development and fill the values only there. Never put an API key, password, or password hash in Git, `wrangler.toml`, browser code, or a support message.
+
+1. Install dependencies and validate the production bundle:
+
+   ```sh
+   npm ci
+   npm run test -- --run
+   npm run build
+   npm run contract:smoke
+   ```
+
+2. Create the isolated D1 database. This must be a new database for `ap-yoga-space`; do not point it at the legacy reservation service.
+
+   ```sh
+   npx wrangler d1 create ap-yoga-space
+   ```
+
+   Replace only the placeholder `database_id` in `wrangler.toml` with the returned UUID, then apply migrations:
+
+   ```sh
+   npx wrangler d1 migrations apply ap-yoga-space --remote
+   ```
+
+3. Set server-only secrets interactively. Enter each value only when Wrangler prompts; do not save values in shell history or source files. Admin access is a deliberately simple single-ID and password login (`ADMIN_USERNAME` may be `admin`); there is no registration, recovery, MFA, CAPTCHA, or browser-stored credential.
+
+   ```sh
+   npx wrangler secret put RESEND_API_KEY
+   npx wrangler secret put ADMIN_USERNAME
+   npx wrangler secret put ADMIN_PASSWORD
+   ```
+
+   Verify the Resend sender domain before using `EMAIL_FROM`. `ADMIN_NOTIFICATION_EMAIL` is configured as `apyoga.app@gmail.com`; confirm it is the intended notification mailbox.
+
+4. Deploy to the Workers preview URL first, then check the actual flow there: submit a future rental request → confirm the D1 booking and email-delivery records → sign in at `/admin` → approve it → confirm that time slot appears unavailable. Do not test with a real customer address without permission.
+
+   ```sh
+   npm run deploy
+   ```
+
+5. Only after the preview flow is successful, attach `apyoga.co.kr` and `www.apyoga.co.kr` in Cloudflare. Do not change `api.apyoga.co.kr`; it remains assigned to the legacy service. Record the prior DNS/Worker route before switching.
+
+### Rollback
+
+If the preview or custom-domain release fails, remove only the new `apyoga.co.kr` and `www.apyoga.co.kr` Worker routes/custom domains and restore their recorded prior targets. Do not delete the D1 database, do not edit `api.apyoga.co.kr`, and do not modify the legacy reservation application. The deployed Worker version can be rolled back in the Cloudflare dashboard after the domain route is returned to its previous target.

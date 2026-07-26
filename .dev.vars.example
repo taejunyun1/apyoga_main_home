@@ -1,0 +1,4 @@
+# Local development secrets only. Fill these values in a private .dev.vars file; never commit that file.
+RESEND_API_KEY=
+ADMIN_USERNAME=
+ADMIN_PASSWORD=

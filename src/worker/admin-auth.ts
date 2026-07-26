@@ -2,8 +2,8 @@ const ADMIN_COOKIE_NAME = "ap_space_admin";
 const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
 
 export interface AdminCredentialSecrets {
-  ADMIN_EMAIL: string;
-  ADMIN_PASSWORD_HASH: string;
+  ADMIN_USERNAME: string;
+  ADMIN_PASSWORD: string;
 }
 
 function secureEqual(left: string, right: string): boolean {
@@ -13,19 +13,13 @@ function secureEqual(left: string, right: string): boolean {
   return difference === 0;
 }
 
-async function sha256(value: string): Promise<string> {
-  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
 export function parseAdminCookie(cookieHeader: string | null): string | undefined {
   if (!cookieHeader) return undefined;
   return cookieHeader.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${ADMIN_COOKIE_NAME}=`))?.slice(ADMIN_COOKIE_NAME.length + 1);
 }
 
-export async function verifyAdminCredentials(email: string, password: string, secrets: AdminCredentialSecrets): Promise<boolean> {
-  const suppliedHash = await sha256(password);
-  return secureEqual(email, secrets.ADMIN_EMAIL) && secureEqual(suppliedHash, secrets.ADMIN_PASSWORD_HASH.replace(/^sha256:/i, ""));
+export async function verifyAdminCredentials(username: string, password: string, secrets: AdminCredentialSecrets): Promise<boolean> {
+  return secureEqual(username, secrets.ADMIN_USERNAME) && secureEqual(password, secrets.ADMIN_PASSWORD);
 }
 
 export function adminSessionCookie(sessionId: string, now = new Date()): string {

@@ -44,7 +44,7 @@ async function handleAdminAuthRequest(request: Request, env: Env): Promise<Respo
   if (request.method === "POST" && url.pathname === "/api/admin/login") {
     const body = await request.json().catch(() => null);
     const input = body !== null && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
-    if (typeof input.email !== "string" || typeof input.password !== "string" || !await verifyAdminCredentials(input.email, input.password, env)) {
+    if (typeof input.username !== "string" || typeof input.password !== "string" || !await verifyAdminCredentials(input.username, input.password, env)) {
       return json({ error: "Invalid credentials" }, 401);
     }
     const session = await createAdminSession(env.DB);

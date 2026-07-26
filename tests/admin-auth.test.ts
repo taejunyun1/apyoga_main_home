@@ -11,17 +11,18 @@ describe("admin authentication", () => {
     expect(parseAdminCookie("x=1; session=abc")).toBeUndefined();
   });
 
-  it("accepts the configured email and SHA-256 password hash", async () => {
-    const passwordHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("correct horse"));
-    const encoded = Array.from(new Uint8Array(passwordHash), (byte) => byte.toString(16).padStart(2, "0")).join("");
-
-    await expect(verifyAdminCredentials("admin@example.com", "correct horse", {
-      ADMIN_EMAIL: "admin@example.com",
-      ADMIN_PASSWORD_HASH: encoded,
+  it("accepts only the configured single username and password", async () => {
+    await expect(verifyAdminCredentials("admin", "correct horse", {
+      ADMIN_USERNAME: "admin",
+      ADMIN_PASSWORD: "correct horse",
     })).resolves.toBe(true);
-    await expect(verifyAdminCredentials("admin@example.com", "incorrect", {
-      ADMIN_EMAIL: "admin@example.com",
-      ADMIN_PASSWORD_HASH: encoded,
+    await expect(verifyAdminCredentials("admin", "incorrect", {
+      ADMIN_USERNAME: "admin",
+      ADMIN_PASSWORD: "correct horse",
+    })).resolves.toBe(false);
+    await expect(verifyAdminCredentials("other", "correct horse", {
+      ADMIN_USERNAME: "admin",
+      ADMIN_PASSWORD: "correct horse",
     })).resolves.toBe(false);
   });
 
