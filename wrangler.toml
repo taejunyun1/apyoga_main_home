@@ -23,3 +23,11 @@ SITE_URL = "https://apyoga.co.kr"
 
 [triggers]
 crons = ["0 3 * * *"]
+
+[[routes]]
+pattern = "apyoga.co.kr"
+custom_domain = true
+
+[[routes]]
+pattern = "www.apyoga.co.kr"
+custom_domain = true
