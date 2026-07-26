@@ -1,8 +1,10 @@
 import { weeklySchedule } from "../content/siteContent";
 
+export const scheduleOverlayId = "schedule";
+
 export function ScrollScheduleOverlay() {
   return (
-    <section className="scroll-schedule-overlay" aria-labelledby="scroll-schedule-title">
+    <section id={scheduleOverlayId} className="scroll-schedule-overlay" aria-labelledby="scroll-schedule-title">
       <div className="scroll-schedule-overlay__topline">
         <p>01 / THIS WEEK</p>
         <a href="#schedule">VIEW FULL SCHEDULE ↗</a>

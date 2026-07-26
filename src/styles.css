@@ -178,7 +178,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #171717; outline-offs
 .booking-calendar { display: flex; min-height: 100%; padding: clamp(2.5rem, 6.6vw, 7rem) clamp(1.25rem, 6vw, 8rem); flex-direction: column; border-right: 1px solid #171717; background: #f3f2ee; }
 .rental-eyebrow { margin: 0 0 clamp(3rem, 7vw, 7rem); color: #7c8872; font-family: var(--font-display); font-size: .63rem; font-weight: 500; letter-spacing: .05em; }
 .booking-calendar h1 { max-width: none; margin: 0; font-family: var(--font-display); font-size: clamp(3.3rem, 5.1vw, 6rem); font-weight: 400; letter-spacing: -.065em; line-height: .87; }
-.booking-calendar__month { margin: auto 0 1.3rem; padding-top: 4rem; font-family: var(--font-display); font-size: 1rem; letter-spacing: -.02em; }
+.booking-calendar__month-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: auto 0 1.3rem; padding-top: 4rem; }
+.booking-calendar__month { margin: 0; font-family: var(--font-display); font-size: 1rem; letter-spacing: -.02em; }
+.booking-calendar__month-button { width: 2.25rem; height: 2.25rem; border: 1px solid #171717; border-radius: 0; background: transparent; color: #171717; font-family: var(--font-display); font-size: 1.1rem; }
+.booking-calendar__month-button:disabled { cursor: not-allowed; border-color: #b7b6b2; color: #9d9c98; }
 .booking-calendar__weekdays, .booking-calendar__days { display: grid; grid-template-columns: repeat(7, 1fr); }
 .booking-calendar__weekdays { border-top: 1px solid #171717; border-bottom: 1px solid #171717; font-family: var(--font-display); font-size: .58rem; letter-spacing: .02em; }
 .booking-calendar__weekdays span { padding: .7rem .35rem; text-align: center; }
@@ -269,7 +272,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #171717; outline-offs
   .scroll-schedule-overlay__grid h3 { margin: 0; }
   .rental-page__layout { display: block; }
   .booking-calendar { min-height: 0; border-right: 0; border-bottom: 1px solid #171717; }
-  .booking-calendar__month { margin-top: 4.5rem; }
+  .booking-calendar__month-row { margin-top: 4.5rem; }
   .rental-page__request { padding-bottom: 4rem; }
   .space-booking-form__fields { grid-template-columns: 1fr; }
   .space-booking-form__wide { grid-column: auto; }
