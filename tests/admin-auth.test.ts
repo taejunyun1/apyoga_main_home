@@ -29,14 +29,14 @@ describe("admin authentication", () => {
     })).resolves.toBe(false);
   });
 
-  it("allows a simple password of up to eight characters only", async () => {
+  it("allows a simple password of up to fourteen characters only", async () => {
     const ADMIN_PASSWORD_HASH = await hashAdminPassword("yoga2026");
-    expect(ADMIN_PASSWORD_MAX_LENGTH).toBe(8);
+    expect(ADMIN_PASSWORD_MAX_LENGTH).toBe(14);
     await expect(verifyAdminCredentials("admin", "yoga2026", {
       ADMIN_USERNAME: "admin",
       ADMIN_PASSWORD_HASH,
     })).resolves.toBe(true);
-    await expect(verifyAdminCredentials("admin", "yoga20260", {
+    await expect(verifyAdminCredentials("admin", "this-password-is-too-long", {
       ADMIN_USERNAME: "admin",
       ADMIN_PASSWORD_HASH,
     })).resolves.toBe(false);

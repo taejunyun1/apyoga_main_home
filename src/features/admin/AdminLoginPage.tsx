@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
-const adminPasswordMaxLength = 8;
+const adminPasswordMaxLength = 14;
 
 type AdminLoginPageProps = {
   onAuthenticated: () => void;

@@ -1,6 +1,6 @@
 const ADMIN_COOKIE_NAME = "ap_space_admin";
 const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
-export const ADMIN_PASSWORD_MAX_LENGTH = 8;
+export const ADMIN_PASSWORD_MAX_LENGTH = 14;
 
 export interface AdminCredentialSecrets {
   ADMIN_USERNAME: string;
