@@ -1,5 +1,17 @@
 import { getDateAvailability } from "./availability";
 import {
+  adminSessionCookie,
+  createAdminSession,
+  deleteAdminSession,
+  expiredAdminSessionCookie,
+  hasActiveAdminSession,
+  parseAdminCookie,
+  verifyAdminCredentials,
+} from "./admin-auth";
+import { sendEmail } from "./email";
+import type { Env } from "./env";
+import { handleAdminSpaceRequest } from "./routes/admin-space";
+import {
   SpaceBookingConflictError,
   SpaceBookingPastDateError,
   SpaceBookingUnavailableError,
@@ -11,9 +23,74 @@ function json(body: unknown, status = 200): Response {
   return Response.json(body, { status });
 }
 
-export async function handleApiRequest(request: Request, db: D1Database): Promise<Response | undefined> {
+type ApiEnvironment = Env | D1Database;
+
+function isD1Database(value: ApiEnvironment): value is D1Database {
+  return typeof (value as D1Database).prepare === "function";
+}
+
+function databaseFrom(value: ApiEnvironment): D1Database {
+  return isD1Database(value) ? value : value.DB;
+}
+
+function adminEnvironment(value: ApiEnvironment): Env | undefined {
+  return isD1Database(value) ? undefined : value;
+}
+
+async function handleAdminAuthRequest(request: Request, env: Env): Promise<Response | undefined> {
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith("/api/admin/")) return undefined;
+  const sessionId = parseAdminCookie(request.headers.get("Cookie"));
+  if (request.method === "POST" && url.pathname === "/api/admin/login") {
+    const body = await request.json().catch(() => null);
+    const input = body !== null && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
+    if (typeof input.email !== "string" || typeof input.password !== "string" || !await verifyAdminCredentials(input.email, input.password, env)) {
+      return json({ error: "Invalid credentials" }, 401);
+    }
+    const session = await createAdminSession(env.DB);
+    return new Response(JSON.stringify({ authenticated: true, expiresAt: session.expiresAt }), {
+      status: 200,
+      headers: { "Content-Type": "application/json", "Set-Cookie": adminSessionCookie(session.id) },
+    });
+  }
+  if (request.method === "POST" && url.pathname === "/api/admin/logout") {
+    await deleteAdminSession(env.DB, sessionId);
+    return new Response(JSON.stringify({ authenticated: false }), {
+      status: 200,
+      headers: { "Content-Type": "application/json", "Set-Cookie": expiredAdminSessionCookie() },
+    });
+  }
+  if (request.method === "GET" && url.pathname === "/api/admin/session") {
+    return json({ authenticated: await hasActiveAdminSession(env.DB, sessionId) });
+  }
+  if (!url.pathname.startsWith("/api/admin/space/")) return undefined;
+  if (!await hasActiveAdminSession(env.DB, sessionId)) return json({ error: "Unauthorized" }, 401);
+  return handleAdminSpaceRequest(request, env);
+}
+
+async function sendBookingReceivedEmails(env: Env, bookingId: string, email: string, bookingDate: string): Promise<void> {
+  await Promise.all([
+    sendEmail({
+      db: env.DB, apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM, bookingId, eventType: "booking_received",
+      recipient: email, subject: "A.P YOGA 공간 대관 신청 접수", text: `${bookingDate} 대관 신청이 접수되었습니다.`,
+    }),
+    sendEmail({
+      db: env.DB, apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM, bookingId, eventType: "booking_received_admin",
+      recipient: env.ADMIN_NOTIFICATION_EMAIL, subject: "새 공간 대관 신청", text: `${bookingDate} 대관 신청이 접수되었습니다.`,
+    }),
+  ]);
+}
+
+export async function handleApiRequest(request: Request, environment: ApiEnvironment): Promise<Response | undefined> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/")) return undefined;
+  const db = databaseFrom(environment);
+  const env = adminEnvironment(environment);
+
+  if (env) {
+    const adminResponse = await handleAdminAuthRequest(request, env);
+    if (adminResponse) return adminResponse;
+  }
 
   const dateMatch = url.pathname.match(/^\/api\/space\/availability\/(\d{4}-\d{2}-\d{2})$/);
   if (request.method === "GET" && dateMatch) {
@@ -25,6 +102,7 @@ export async function handleApiRequest(request: Request, db: D1Database): Promis
     try {
       const input = parseSpaceBooking(await request.json());
       const result = await createSpaceBooking(db, input);
+      if (env) await sendBookingReceivedEmails(env, result.bookingId, input.email, input.bookingDate);
       return json(result, 201);
     } catch (error) {
       if (error instanceof SpaceBookingConflictError) return json({ error: error.message }, 409);

@@ -1,0 +1,173 @@
+import type { SpaceBookingStatus } from "../../types";
+import type { Env } from "../env";
+import { sendEmail, type EmailDeliveryResult } from "../email";
+
+interface BookingRow {
+  id: string;
+  email: string;
+  booking_date: string;
+  status: SpaceBookingStatus;
+}
+
+interface SlotRow {
+  id: string;
+  start_time: string;
+  end_time: string;
+}
+
+const bookingStatuses: SpaceBookingStatus[] = ["pending", "approved", "rejected", "cancelled", "completed"];
+const statusActions = ["approve", "reject", "cancel", "complete"] as const;
+type StatusAction = typeof statusActions[number];
+
+function json(body: unknown, status = 200): Response {
+  return Response.json(body, { status });
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function optionalString(value: unknown, maximum = 2000): string | undefined {
+  return typeof value === "string" && value.trim().length <= maximum ? value.trim() : undefined;
+}
+
+function validDate(value: string | null): value is string {
+  return value !== null && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+function validTime(value: unknown): value is string {
+  return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+async function audit(db: D1Database, action: string, entityType: string, entityId: string, details: unknown): Promise<void> {
+  await db.prepare(
+    "INSERT INTO audit_logs (id, actor_type, action, entity_type, entity_id, details_json) VALUES (?, 'admin', ?, ?, ?, ?)",
+  ).bind(crypto.randomUUID(), action, entityType, entityId, JSON.stringify(details)).run();
+}
+
+async function applicantEmail(env: Env, booking: BookingRow, eventType: string): Promise<EmailDeliveryResult> {
+  return sendEmail({
+    db: env.DB,
+    apiKey: env.RESEND_API_KEY,
+    from: env.EMAIL_FROM,
+    bookingId: booking.id,
+    eventType,
+    recipient: booking.email,
+    subject: "A.P YOGA 공간 대관 상태 안내",
+    text: `${booking.booking_date} 대관 신청 상태가 ${booking.status}로 변경되었습니다.`,
+  });
+}
+
+async function getBooking(db: D1Database, id: string): Promise<BookingRow | null> {
+  return db.prepare("SELECT * FROM space_bookings WHERE id = ?").bind(id).first<BookingRow>();
+}
+
+async function listBookings(url: URL, db: D1Database): Promise<Response> {
+  const status = url.searchParams.get("status");
+  const date = url.searchParams.get("date");
+  if (status !== null && !bookingStatuses.includes(status as SpaceBookingStatus)) return json({ error: "Invalid status" }, 400);
+  if (date !== null && !validDate(date)) return json({ error: "Invalid date" }, 400);
+  const where: string[] = [];
+  const values: string[] = [];
+  if (status) { where.push("status = ?"); values.push(status); }
+  if (date) { where.push("booking_date = ?"); values.push(date); }
+  const result = await db.prepare(`SELECT * FROM space_bookings${where.length ? ` WHERE ${where.join(" AND ")}` : ""} ORDER BY booking_date, start_time, created_at DESC`).bind(...values).all();
+  return json({ bookings: result.results });
+}
+
+async function mutateBooking(request: Request, env: Env, id: string, action: StatusAction): Promise<Response> {
+  const booking = await getBooking(env.DB, id);
+  if (!booking) return json({ error: "Not found" }, 404);
+  const input = request.method === "POST" ? asRecord(await request.json().catch(() => ({}))) : {};
+  const adminNote = optionalString(input.adminNote);
+  const rejectionReason = optionalString(input.rejectionReason);
+  const status = action === "approve" ? "approved" : action === "reject" ? "rejected" : action === "cancel" ? "cancelled" : "completed";
+  await env.DB.prepare(
+    "UPDATE space_bookings SET status = ?, admin_note = COALESCE(?, admin_note), rejection_reason = COALESCE(?, rejection_reason), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+  ).bind(status, adminNote ?? null, rejectionReason ?? null, id).run();
+  const changed: BookingRow = { ...booking, status };
+  await audit(env.DB, `booking_${action}`, "space_booking", id, { status, adminNote, rejectionReason });
+  const email = await applicantEmail(env, changed, `booking_${status}`);
+  return json({ bookingId: id, status, email });
+}
+
+async function updateBooking(request: Request, env: Env, id: string): Promise<Response> {
+  const booking = await getBooking(env.DB, id);
+  if (!booking) return json({ error: "Not found" }, 404);
+  const input = asRecord(await request.json().catch(() => ({})));
+  const adminNote = optionalString(input.adminNote);
+  const rejectionReason = optionalString(input.rejectionReason);
+  if (adminNote === undefined && rejectionReason === undefined) return json({ error: "Invalid booking update" }, 400);
+  await env.DB.prepare(
+    "UPDATE space_bookings SET admin_note = COALESCE(?, admin_note), rejection_reason = COALESCE(?, rejection_reason), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+  ).bind(adminNote ?? null, rejectionReason ?? null, id).run();
+  await audit(env.DB, "booking_updated", "space_booking", id, { adminNote, rejectionReason });
+  const email = await applicantEmail(env, booking, "booking_updated");
+  return json({ bookingId: id, status: booking.status, email });
+}
+
+async function blockedSlots(request: Request, url: URL, env: Env): Promise<Response> {
+  if (request.method === "GET") {
+    const result = await env.DB.prepare("SELECT * FROM space_blocked_slots ORDER BY booking_date, time_slot_id").bind().all();
+    return json({ blockedSlots: result.results });
+  }
+  if (request.method === "POST") {
+    const input = asRecord(await request.json().catch(() => ({})));
+    const bookingDate = optionalString(input.bookingDate, 10);
+    const timeSlotId = input.timeSlotId === null || input.timeSlotId === undefined ? null : optionalString(input.timeSlotId, 80);
+    const reason = optionalString(input.reason);
+    if (!bookingDate || !validDate(bookingDate) || (input.timeSlotId !== null && input.timeSlotId !== undefined && !timeSlotId)) return json({ error: "Invalid block" }, 400);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO space_blocked_slots (id, booking_date, time_slot_id, reason) VALUES (?, ?, ?, ?)").bind(id, bookingDate, timeSlotId, reason ?? null).run();
+    await audit(env.DB, "blocked_slot_created", "space_blocked_slot", id, { bookingDate, timeSlotId, reason });
+    return json({ id, bookingDate, timeSlotId, reason }, 201);
+  }
+  const id = url.pathname.match(/^\/api\/admin\/space\/blocked-slots\/([^/]+)$/)?.[1] ?? url.searchParams.get("id");
+  if (request.method === "DELETE" && id) {
+    await env.DB.prepare("DELETE FROM space_blocked_slots WHERE id = ?").bind(id).run();
+    await audit(env.DB, "blocked_slot_deleted", "space_blocked_slot", id, {});
+    return new Response(null, { status: 204 });
+  }
+  return json({ error: "Not found" }, 404);
+}
+
+async function updateSlot(request: Request, env: Env, id: string): Promise<Response> {
+  const input = asRecord(await request.json().catch(() => ({})));
+  const label = optionalString(input.label, 80);
+  const startTime = input.startTime === undefined ? undefined : validTime(input.startTime) ? input.startTime : null;
+  const endTime = input.endTime === undefined ? undefined : validTime(input.endTime) ? input.endTime : null;
+  const isActive = input.isActive === undefined ? undefined : typeof input.isActive === "boolean" ? input.isActive : null;
+  const displayOrder = input.displayOrder === undefined ? undefined : typeof input.displayOrder === "number" && Number.isInteger(input.displayOrder) ? input.displayOrder : null;
+  if ((!label && input.label !== undefined) || startTime === null || endTime === null || isActive === null || displayOrder === null) return json({ error: "Invalid time slot" }, 400);
+  if (label === undefined && startTime === undefined && endTime === undefined && isActive === undefined && displayOrder === undefined) return json({ error: "Invalid time slot" }, 400);
+  const current = await env.DB.prepare("SELECT id, start_time, end_time FROM space_time_slots WHERE id = ?").bind(id).first<SlotRow>();
+  if (!current) return json({ error: "Not found" }, 404);
+  if ((startTime ?? current.start_time) >= (endTime ?? current.end_time)) return json({ error: "Invalid time slot" }, 400);
+  await env.DB.prepare(
+    "UPDATE space_time_slots SET label = COALESCE(?, label), start_time = COALESCE(?, start_time), end_time = COALESCE(?, end_time), is_active = COALESCE(?, is_active), display_order = COALESCE(?, display_order), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+  ).bind(label ?? null, startTime ?? null, endTime ?? null, isActive === undefined ? null : Number(isActive), displayOrder ?? null, id).run();
+  await audit(env.DB, "time_slot_updated", "space_time_slot", id, { label, startTime, endTime, isActive, displayOrder });
+  return json({ id });
+}
+
+export async function handleAdminSpaceRequest(request: Request, env: Env): Promise<Response | undefined> {
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith("/api/admin/space/")) return undefined;
+  if (request.method === "GET" && url.pathname === "/api/admin/space/bookings") return listBookings(url, env.DB);
+  const bookingMatch = url.pathname.match(/^\/api\/admin\/space\/bookings\/([^/]+)$/);
+  if (request.method === "GET" && bookingMatch) {
+    const booking = await getBooking(env.DB, bookingMatch[1]);
+    return booking ? json({ booking }) : json({ error: "Not found" }, 404);
+  }
+  if (request.method === "PATCH" && bookingMatch) return updateBooking(request, env, bookingMatch[1]);
+  const actionMatch = url.pathname.match(/^\/api\/admin\/space\/bookings\/([^/]+)\/(approve|reject|cancel|complete)$/);
+  if (request.method === "POST" && actionMatch) return mutateBooking(request, env, actionMatch[1], actionMatch[2] as StatusAction);
+  if (url.pathname === "/api/admin/space/blocked-slots" || /^\/api\/admin\/space\/blocked-slots\/[^/]+$/.test(url.pathname)) return blockedSlots(request, url, env);
+  if (request.method === "GET" && url.pathname === "/api/admin/space/time-slots") {
+    const result = await env.DB.prepare("SELECT * FROM space_time_slots ORDER BY display_order, id").bind().all();
+    return json({ slots: result.results });
+  }
+  const slotMatch = url.pathname.match(/^\/api\/admin\/space\/time-slots\/([^/]+)$/);
+  if (request.method === "PATCH" && slotMatch) return updateSlot(request, env, slotMatch[1]);
+  return json({ error: "Not found" }, 404);
+}

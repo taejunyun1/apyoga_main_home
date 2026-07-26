@@ -1,0 +1,16 @@
+export function retentionCutoff(now = new Date()): string {
+  const cutoff = new Date(now);
+  cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 1);
+  return cutoff.toISOString();
+}
+
+export async function cleanupExpiredRecords(db: D1Database, now = new Date()): Promise<void> {
+  const cutoff = retentionCutoff(now);
+  await db.prepare(
+    "DELETE FROM email_deliveries WHERE booking_id IN (SELECT id FROM space_bookings WHERE created_at < ?)",
+  ).bind(cutoff).run();
+  await db.prepare(
+    "DELETE FROM audit_logs WHERE entity_type = 'space_booking' AND entity_id IN (SELECT id FROM space_bookings WHERE created_at < ?)",
+  ).bind(cutoff).run();
+  await db.prepare("DELETE FROM space_bookings WHERE created_at < ?").bind(cutoff).run();
+}
