@@ -11,6 +11,13 @@ describe("Turnstile verification", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("fails closed without a configured server secret", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+
+    await expect(verifyTurnstileToken("visitor-token", "")).resolves.toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("accepts only a successful verification response from Cloudflare", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 }));
 

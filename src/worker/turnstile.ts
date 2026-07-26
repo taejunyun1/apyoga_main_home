@@ -3,7 +3,7 @@ const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/sit
 type TurnstileResponse = { success?: boolean };
 
 export async function verifyTurnstileToken(token: string, secret: string, remoteIp?: string | null): Promise<boolean> {
-  if (!secret) return true;
+  if (!secret) return false;
   if (!token) return false;
 
   const body = new URLSearchParams({ secret, response: token });

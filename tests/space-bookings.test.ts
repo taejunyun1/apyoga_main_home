@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   SpaceBookingConflictError,
   SpaceBookingPastDateError,
@@ -149,5 +149,33 @@ describe("space bookings", () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "보안 확인을 완료해 주세요." });
+  });
+
+  it("fails closed before database access when the Turnstile secret is missing", async () => {
+    const prepare = vi.fn(() => {
+      throw new Error("database must not be accessed before Turnstile verification");
+    });
+    const response = await handleApiRequest(
+      new Request("https://example.test/api/space/bookings", {
+        method: "POST",
+        body: JSON.stringify({ ...booking, turnstileToken: "visitor-token" }),
+      }),
+      {
+        DB: { prepare } as unknown as D1Database,
+        TURNSTILE_SECRET_KEY: "",
+        PUBLIC_TURNSTILE_SITE_KEY: "site-key",
+        ADMIN_USERNAME: "admin",
+        ADMIN_PASSWORD_HASH: "unused",
+        RESEND_API_KEY: "test-key",
+        EMAIL_FROM: "A.P YOGA <no-reply@example.com>",
+        ADMIN_NOTIFICATION_EMAIL: "admin@example.com",
+        SITE_URL: "https://example.test",
+        ASSETS: undefined as unknown as Fetcher,
+      },
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "보안 확인을 완료해 주세요." });
+    expect(prepare).not.toHaveBeenCalled();
   });
 });
