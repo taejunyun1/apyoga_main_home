@@ -12,8 +12,7 @@ not_found_handling = "single-page-application"
 [[d1_databases]]
 binding = "DB"
 database_name = "ap-yoga-space"
-# Placeholder only: replace with the ID from `wrangler d1 create ap-yoga-space` before deployment.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "75005d17-4614-4c48-a115-80e1c96bacc9"
 migrations_dir = "migrations"
 
 [vars]
