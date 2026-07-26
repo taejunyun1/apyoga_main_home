@@ -15,14 +15,24 @@ function loadTurnstile(): Promise<void> {
   if (window.turnstile) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${turnstileScriptUrl}"]`);
-    if (existing) { existing.addEventListener("load", () => resolve(), { once: true }); existing.addEventListener("error", () => reject(new Error("Turnstile load failed")), { once: true }); return; }
+    if (existing?.dataset.turnstileFailed === "true") existing.remove();
+    else if (existing) { existing.addEventListener("load", () => resolve(), { once: true }); existing.addEventListener("error", () => reject(new Error("Turnstile load failed")), { once: true }); return; }
     const script = document.createElement("script");
     script.src = turnstileScriptUrl;
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Turnstile load failed"));
+    script.onerror = () => { script.dataset.turnstileFailed = "true"; script.remove(); reject(new Error("Turnstile load failed")); };
     document.head.appendChild(script);
   });
+}
+
+export async function retryTurnstileLoad(load: () => Promise<void>, wait: () => Promise<void> = async () => undefined): Promise<void> {
+  try {
+    await load();
+  } catch {
+    await wait();
+    await load();
+  }
 }
 
 export const spaceBookingFieldNames = [
@@ -66,7 +76,7 @@ export function SpaceBookingForm({ bookingDate, timeSlotId, onSubmitted }: Space
   useEffect(() => {
     if (!turnstileSiteKey || !turnstileElement.current) return;
     let active = true;
-    void loadTurnstile().then(() => {
+    void retryTurnstileLoad(loadTurnstile, () => new Promise((resolve) => window.setTimeout(resolve, 300))).then(() => {
       if (!active || !turnstileElement.current || !window.turnstile) return;
       turnstileWidgetId.current = window.turnstile.render(turnstileElement.current, {
         sitekey: turnstileSiteKey,
