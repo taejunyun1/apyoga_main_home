@@ -37,18 +37,12 @@ This project deliberately ships no credentials. Copy `.dev.vars.example` to a pr
    npx wrangler d1 migrations apply ap-yoga-space --remote
    ```
 
-3. Set server-only secrets interactively. Enter each value only when Wrangler prompts; do not save values in shell history or source files. Admin access is a deliberately simple single-ID and password login (`ADMIN_USERNAME` may be `admin`); the password itself is never stored by the Worker, only its SHA-256 hash is stored as `ADMIN_PASSWORD_HASH`. There is no registration, recovery, MFA, or browser-stored credential.
-
-   Create the password hash without printing the password, then paste only the resulting hash when Wrangler prompts for `ADMIN_PASSWORD_HASH`:
-
-   ```sh
-   read -rs "AP_SPACE_ADMIN_PASSWORD?Admin password: "; printf '\n'; printf %s "$AP_SPACE_ADMIN_PASSWORD" | shasum -a 256 | awk '{print $1}'; unset AP_SPACE_ADMIN_PASSWORD
-   ```
+3. Set server-only secrets interactively. Enter each value only when Wrangler prompts; do not save values in shell history or source files. Admin access is a deliberately simple single-ID and password login (`ADMIN_USERNAME` may be `admin`). Set `ADMIN_PASSWORD` to the password you will type at `/admin` (up to 14 characters). There is no registration, recovery, MFA, or browser-stored credential.
 
    ```sh
    npx wrangler secret put RESEND_API_KEY
    npx wrangler secret put ADMIN_USERNAME
-   npx wrangler secret put ADMIN_PASSWORD_HASH
+   npx wrangler secret put ADMIN_PASSWORD
    npx wrangler secret put TURNSTILE_SECRET_KEY
    ```
 

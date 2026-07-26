@@ -3,7 +3,7 @@ import { handleApiRequest } from "../src/worker/router";
 
 const env = {
   ADMIN_USERNAME: "admin",
-  ADMIN_PASSWORD_HASH: "",
+  ADMIN_PASSWORD: "",
   RESEND_API_KEY: "test-key",
   EMAIL_FROM: "A.P YOGA <no-reply@example.com>",
   ADMIN_NOTIFICATION_EMAIL: "admin@example.com",

@@ -27,7 +27,7 @@ const forbiddenPatterns = [
   { label: "legacy APyoga API/CRM reference", pattern: /\b(?:api\.apyoga\.co\.kr|apyoga[_-]?app|legacy[\s_-]*(?:api|crm|booking|reservation))\b/i },
   { label: "class booking endpoint", pattern: /\/api\/(?:classes|class-bookings|class\/bookings|class-reservations|class\/reservations|reservations|bookings)(?=[/?'"`]|$)/i },
   { label: "Resend API token", pattern: /\bre_[A-Za-z0-9_-]{16,}\b/ },
-  { label: "hard-coded secret assignment", pattern: /\b(?:RESEND_API_KEY|ADMIN_PASSWORD_HASH|TURNSTILE_SECRET_KEY|api[_-]?key|apiKey|secret|password(?:Hash)?)\b\s*(?:=|:)\s*["'`][^"'`\r\n]+["'`]/i },
+  { label: "hard-coded secret assignment", pattern: /\b(?:RESEND_API_KEY|ADMIN_PASSWORD|TURNSTILE_SECRET_KEY|api[_-]?key|apiKey|secret|password(?:Hash)?)\b\s*(?:=|:)\s*["'`][^"'`\r\n]+["'`]/i },
 ];
 
 async function sourceFiles(directory) {

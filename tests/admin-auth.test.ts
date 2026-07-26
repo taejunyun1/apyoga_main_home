@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   ADMIN_PASSWORD_MAX_LENGTH,
   adminSessionCookie,
-  hashAdminPassword,
   parseAdminCookie,
   verifyAdminCredentials,
 } from "../src/worker/admin-auth";
@@ -13,32 +12,30 @@ describe("admin authentication", () => {
     expect(parseAdminCookie("x=1; session=abc")).toBeUndefined();
   });
 
-  it("accepts only the configured single username and password hash", async () => {
-    const ADMIN_PASSWORD_HASH = await hashAdminPassword("yoga2026");
+  it("accepts only the configured single username and direct password secret", async () => {
     await expect(verifyAdminCredentials("admin", "yoga2026", {
       ADMIN_USERNAME: "admin",
-      ADMIN_PASSWORD_HASH,
+      ADMIN_PASSWORD: "yoga2026",
     })).resolves.toBe(true);
     await expect(verifyAdminCredentials("admin", "incorrect", {
       ADMIN_USERNAME: "admin",
-      ADMIN_PASSWORD_HASH,
+      ADMIN_PASSWORD: "yoga2026",
     })).resolves.toBe(false);
     await expect(verifyAdminCredentials("other", "yoga2026", {
       ADMIN_USERNAME: "admin",
-      ADMIN_PASSWORD_HASH,
+      ADMIN_PASSWORD: "yoga2026",
     })).resolves.toBe(false);
   });
 
   it("allows a simple password of up to fourteen characters only", async () => {
-    const ADMIN_PASSWORD_HASH = await hashAdminPassword("yoga2026");
     expect(ADMIN_PASSWORD_MAX_LENGTH).toBe(14);
     await expect(verifyAdminCredentials("admin", "yoga2026", {
       ADMIN_USERNAME: "admin",
-      ADMIN_PASSWORD_HASH,
+      ADMIN_PASSWORD: "yoga2026",
     })).resolves.toBe(true);
     await expect(verifyAdminCredentials("admin", "this-password-is-too-long", {
       ADMIN_USERNAME: "admin",
-      ADMIN_PASSWORD_HASH,
+      ADMIN_PASSWORD: "yoga2026",
     })).resolves.toBe(false);
   });
 
