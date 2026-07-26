@@ -16,7 +16,7 @@ database_id = "75005d17-4614-4c48-a115-80e1c96bacc9"
 migrations_dir = "migrations"
 
 [vars]
-PUBLIC_TURNSTILE_SITE_KEY = ""
+PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAD-QjFwf7qubR7LF"
 ADMIN_NOTIFICATION_EMAIL = "apyoga.app@gmail.com"
 EMAIL_FROM = "A.P YOGA <no-reply@apyoga.co.kr>"
 SITE_URL = "https://apyoga.co.kr"
