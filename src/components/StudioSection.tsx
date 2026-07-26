@@ -1,3 +1,5 @@
+import { studioPlaceholder } from "../content/siteContent";
+
 export function StudioSection() {
   return (
     <section id="studio" className="split-section studio-section" aria-labelledby="studio-title">
@@ -12,8 +14,8 @@ export function StudioSection() {
           VISIT INSTAGRAM <span aria-hidden="true">↗</span>
         </a>
       </div>
-      <div className="split-section__image media-fallback" role="img" aria-label="Studio image placeholder">
-        <span>STUDIO</span>
+      <div className="split-section__image">
+        <img src={studioPlaceholder} alt="임시 A.P YOGA 스튜디오 이미지 — 실제 공간 사진으로 교체 예정" />
       </div>
     </section>
   );

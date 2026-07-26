@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { classDetails } from "../content/siteContent";
+import { classDetails, studioPlaceholder } from "../content/siteContent";
 
 type ClassAccordionProps = {
   onClassNotice: () => void;
@@ -39,12 +39,12 @@ export function ClassAccordion({ onClassNotice }: ClassAccordionProps) {
           BOOK A CLASS <span aria-hidden="true">↗</span>
         </button>
       </div>
-      <div className="classes-section__images" aria-label="A.P YOGA class image placeholders">
-        <div className="classes-section__image classes-section__image--primary media-fallback" role="img" aria-label="Class image placeholder">
-          <span>ATTENTION</span>
+      <div className="classes-section__images">
+        <div className="classes-section__image classes-section__image--primary">
+          <img src={studioPlaceholder} alt="임시 A.P YOGA 스튜디오 이미지 — 수업 사진은 추후 교체 예정" />
         </div>
-        <div className="classes-section__image classes-section__image--secondary media-fallback" role="img" aria-label="Class image placeholder">
-          <span>BREATH</span>
+        <div className="classes-section__image classes-section__image--secondary">
+          <img src={studioPlaceholder} alt="임시 A.P YOGA 스튜디오 이미지 — 수업 사진은 추후 교체 예정" />
         </div>
       </div>
     </section>

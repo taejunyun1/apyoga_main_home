@@ -1,4 +1,4 @@
-import { brandSplash } from "../content/siteContent";
+import { studioPlaceholder } from "../content/siteContent";
 
 export function HeroSection() {
   return (
@@ -12,9 +12,8 @@ export function HeroSection() {
         </h1>
         <p className="hero-section__location">SEOUL · EST. 2016</p>
       </div>
-      <div className="hero-section__image media-fallback" aria-label="A.P YOGA brand mark">
-        <img src={brandSplash} alt="A.P YOGA wordmark on a pale yellow field." />
-        <span>STUDIO IMAGERY COMING SOON</span>
+      <div className="hero-section__image">
+        <img src={studioPlaceholder} alt="임시 A.P YOGA 스튜디오 이미지 — 실제 공간 사진으로 교체 예정" />
       </div>
     </section>
   );

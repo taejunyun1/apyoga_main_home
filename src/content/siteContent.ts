@@ -1,6 +1,7 @@
 export const landingSectionIds = ["schedule", "studio", "classes", "rental"] as const;
 
 export const brandSplash = "/images/ap-yoga-splash.png";
+export const studioPlaceholder = "/images/ap-yoga-studio-placeholder.png";
 
 type MenuItem = {
   label: string;
