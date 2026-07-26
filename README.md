@@ -37,15 +37,22 @@ This project deliberately ships no credentials. Copy `.dev.vars.example` to a pr
    npx wrangler d1 migrations apply ap-yoga-space --remote
    ```
 
-3. Set server-only secrets interactively. Enter each value only when Wrangler prompts; do not save values in shell history or source files. Admin access is a deliberately simple single-ID and password login (`ADMIN_USERNAME` may be `admin`); there is no registration, recovery, MFA, CAPTCHA, or browser-stored credential.
+3. Set server-only secrets interactively. Enter each value only when Wrangler prompts; do not save values in shell history or source files. Admin access is a deliberately simple single-ID and password login (`ADMIN_USERNAME` may be `admin`); the password itself is never stored by the Worker, only its SHA-256 hash is stored as `ADMIN_PASSWORD_HASH`. There is no registration, recovery, MFA, or browser-stored credential.
+
+   Create the password hash without printing the password, then paste only the resulting hash when Wrangler prompts for `ADMIN_PASSWORD_HASH`:
+
+   ```sh
+   read -rs "AP_SPACE_ADMIN_PASSWORD?Admin password: "; printf '\n'; printf %s "$AP_SPACE_ADMIN_PASSWORD" | shasum -a 256 | awk '{print $1}'; unset AP_SPACE_ADMIN_PASSWORD
+   ```
 
    ```sh
    npx wrangler secret put RESEND_API_KEY
    npx wrangler secret put ADMIN_USERNAME
-   npx wrangler secret put ADMIN_PASSWORD
+   npx wrangler secret put ADMIN_PASSWORD_HASH
+   npx wrangler secret put TURNSTILE_SECRET_KEY
    ```
 
-   Verify the Resend sender domain before using `EMAIL_FROM`. `ADMIN_NOTIFICATION_EMAIL` is configured as `apyoga.app@gmail.com`; confirm it is the intended notification mailbox.
+   Verify the Resend sender domain before using `EMAIL_FROM`. Create a Cloudflare Turnstile widget for `apyoga.co.kr` and put its public site key in `PUBLIC_TURNSTILE_SITE_KEY` (a Worker var, not a secret). `ADMIN_NOTIFICATION_EMAIL` is configured as `apyoga.app@gmail.com`; confirm it is the intended notification mailbox.
 
 4. Deploy to the Workers preview URL first, then check the actual flow there: submit a future rental request → confirm the D1 booking and email-delivery records → sign in at `/admin` → approve it → confirm that time slot appears unavailable. Do not test with a real customer address without permission.
 
@@ -58,3 +65,12 @@ This project deliberately ships no credentials. Copy `.dev.vars.example` to a pr
 ### Rollback
 
 If the preview or custom-domain release fails, remove only the new `apyoga.co.kr` and `www.apyoga.co.kr` Worker routes/custom domains and restore their recorded prior targets. Do not delete the D1 database, do not edit `api.apyoga.co.kr`, and do not modify the legacy reservation application. The deployed Worker version can be rolled back in the Cloudflare dashboard after the domain route is returned to its previous target.
+
+### Required Cloudflare edge protections before custom-domain release
+
+In Cloudflare Dashboard → Security → WAF → Rate limiting rules, create these two rules for the new Worker hostnames. Do not apply either rule to `api.apyoga.co.kr`.
+
+1. Match `http.request.uri.path eq "/api/space/bookings" and http.request.method eq "POST"`; rate-limit by IP to 5 requests per minute and block for 10 minutes.
+2. Match `http.request.uri.path eq "/api/admin/login" and http.request.method eq "POST"`; rate-limit by IP to 10 requests per 10 minutes and block for 30 minutes.
+
+Keep Cloudflare Managed Rules enabled. Turnstile is verified server-side for every public booking whenever `TURNSTILE_SECRET_KEY` is configured; a missing, failed, or unverifiable token is rejected.

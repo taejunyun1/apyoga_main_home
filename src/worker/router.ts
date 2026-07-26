@@ -18,6 +18,7 @@ import {
   createSpaceBooking,
 } from "./space-bookings";
 import { parseSpaceBooking } from "./validation";
+import { verifyTurnstileToken } from "./turnstile";
 
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status });
@@ -93,6 +94,9 @@ export async function handleApiRequest(request: Request, environment: ApiEnviron
   }
 
   const dateMatch = url.pathname.match(/^\/api\/space\/availability\/(\d{4}-\d{2}-\d{2})$/);
+  if (request.method === "GET" && url.pathname === "/api/space/config") {
+    return json({ turnstileSiteKey: env?.PUBLIC_TURNSTILE_SITE_KEY ?? "" });
+  }
   if (request.method === "GET" && dateMatch) {
     const date = dateMatch[1];
     return json({ date, slots: await getDateAvailability(db, date) });
@@ -100,7 +104,11 @@ export async function handleApiRequest(request: Request, environment: ApiEnviron
 
   if (request.method === "POST" && url.pathname === "/api/space/bookings") {
     try {
-      const input = parseSpaceBooking(await request.json());
+      const body = await request.json();
+      if (env && !await verifyTurnstileToken(typeof (body as Record<string, unknown>)?.turnstileToken === "string" ? (body as Record<string, string>).turnstileToken : "", env.TURNSTILE_SECRET_KEY, request.headers.get("CF-Connecting-IP"))) {
+        return json({ error: "보안 확인을 완료해 주세요." }, 400);
+      }
+      const input = parseSpaceBooking(body);
       const result = await createSpaceBooking(db, input);
       if (env) await sendBookingReceivedEmails(env, result.bookingId, input.email, input.bookingDate);
       return json(result, 201);

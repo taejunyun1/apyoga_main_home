@@ -3,7 +3,7 @@ const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
 
 export interface AdminCredentialSecrets {
   ADMIN_USERNAME: string;
-  ADMIN_PASSWORD: string;
+  ADMIN_PASSWORD_HASH: string;
 }
 
 function secureEqual(left: string, right: string): boolean {
@@ -18,8 +18,17 @@ export function parseAdminCookie(cookieHeader: string | null): string | undefine
   return cookieHeader.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${ADMIN_COOKIE_NAME}=`))?.slice(ADMIN_COOKIE_NAME.length + 1);
 }
 
+function hex(bytes: ArrayBuffer): string {
+  return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export async function hashAdminPassword(password: string): Promise<string> {
+  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password)));
+}
+
 export async function verifyAdminCredentials(username: string, password: string, secrets: AdminCredentialSecrets): Promise<boolean> {
-  return secureEqual(username, secrets.ADMIN_USERNAME) && secureEqual(password, secrets.ADMIN_PASSWORD);
+  const passwordHash = await hashAdminPassword(password);
+  return secureEqual(username, secrets.ADMIN_USERNAME) && secureEqual(passwordHash, secrets.ADMIN_PASSWORD_HASH.toLowerCase());
 }
 
 export function adminSessionCookie(sessionId: string, now = new Date()): string {

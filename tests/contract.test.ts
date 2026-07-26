@@ -6,7 +6,7 @@ describe("Worker configuration contract", () => {
     expect(requiredSecretNames).toEqual([
       "RESEND_API_KEY",
       "ADMIN_USERNAME",
-      "ADMIN_PASSWORD",
+      "ADMIN_PASSWORD_HASH",
       "TURNSTILE_SECRET_KEY",
     ]);
   });

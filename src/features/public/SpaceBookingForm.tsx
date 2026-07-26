@@ -1,4 +1,29 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+export const turnstileScriptUrl = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (element: HTMLElement, options: { sitekey: string; callback: (token: string) => void; "error-callback": () => void; "expired-callback": () => void }) => string;
+      remove: (widgetId: string) => void;
+    };
+  }
+}
+
+function loadTurnstile(): Promise<void> {
+  if (window.turnstile) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${turnstileScriptUrl}"]`);
+    if (existing) { existing.addEventListener("load", () => resolve(), { once: true }); existing.addEventListener("error", () => reject(new Error("Turnstile load failed")), { once: true }); return; }
+    const script = document.createElement("script");
+    script.src = turnstileScriptUrl;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Turnstile load failed"));
+    document.head.appendChild(script);
+  });
+}
 
 export const spaceBookingFieldNames = [
   "name",
@@ -25,6 +50,37 @@ export function SpaceBookingForm({ bookingDate, timeSlotId, onSubmitted }: Space
   const [state, setState] = useState<SubmissionState>("idle");
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileElement = useRef<HTMLDivElement>(null);
+  const turnstileWidgetId = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/space/config").then(async (response): Promise<{ turnstileSiteKey?: unknown }> => response.ok ? response.json() as Promise<{ turnstileSiteKey?: unknown }> : {}).then((config) => {
+      if (active && typeof config.turnstileSiteKey === "string") setTurnstileSiteKey(config.turnstileSiteKey);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!turnstileSiteKey || !turnstileElement.current) return;
+    let active = true;
+    void loadTurnstile().then(() => {
+      if (!active || !turnstileElement.current || !window.turnstile) return;
+      turnstileWidgetId.current = window.turnstile.render(turnstileElement.current, {
+        sitekey: turnstileSiteKey,
+        callback: setTurnstileToken,
+        "error-callback": () => setTurnstileToken(""),
+        "expired-callback": () => setTurnstileToken(""),
+      });
+    }).catch(() => setMessage("보안 확인을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."));
+    return () => {
+      active = false;
+      if (turnstileWidgetId.current && window.turnstile) window.turnstile.remove(turnstileWidgetId.current);
+      turnstileWidgetId.current = undefined;
+    };
+  }, [turnstileSiteKey]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,6 +103,11 @@ export function SpaceBookingForm({ bookingDate, timeSlotId, onSubmitted }: Space
       setMessage("입력 내용을 확인해 주세요.");
       return;
     }
+    if (turnstileSiteKey && !turnstileToken) {
+      setState("error");
+      setMessage("보안 확인을 완료해 주세요.");
+      return;
+    }
     setFieldErrors({});
     const data = new FormData(form);
     const payload = {
@@ -58,7 +119,7 @@ export function SpaceBookingForm({ bookingDate, timeSlotId, onSubmitted }: Space
       requestMessage: String(data.get("requestMessage") ?? ""),
       privacyConsent: data.get("privacyConsent") === "on",
       termsConsent: data.get("termsConsent") === "on",
-      turnstileToken: String(data.get("turnstileToken") ?? ""),
+      turnstileToken,
       website: String(data.get("website") ?? ""),
       bookingDate,
       timeSlotId,
@@ -105,9 +166,9 @@ export function SpaceBookingForm({ bookingDate, timeSlotId, onSubmitted }: Space
       <label className="space-booking-form__honeypot" aria-hidden="true">
         웹사이트<input name="website" tabIndex={-1} autoComplete="off" />
       </label>
-      <input type="hidden" name="turnstileToken" value="" readOnly />
+      <input type="hidden" name="turnstileToken" value={turnstileToken} readOnly />
       <div className="turnstile-placeholder" aria-label="보안 확인">
-        <span>보안 확인</span><small>신청 보호 기능이 자동으로 적용됩니다.</small>
+        <span>보안 확인</span><div ref={turnstileElement} />{!turnstileSiteKey && <small>신청 보호 기능이 자동으로 적용됩니다.</small>}
       </div>
       <fieldset className="space-booking-form__consents">
         <legend>필수 동의</legend>

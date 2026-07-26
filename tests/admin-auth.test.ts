@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   adminSessionCookie,
+  hashAdminPassword,
   parseAdminCookie,
   verifyAdminCredentials,
 } from "../src/worker/admin-auth";
@@ -11,18 +12,19 @@ describe("admin authentication", () => {
     expect(parseAdminCookie("x=1; session=abc")).toBeUndefined();
   });
 
-  it("accepts only the configured single username and password", async () => {
+  it("accepts only the configured single username and password hash", async () => {
+    const ADMIN_PASSWORD_HASH = await hashAdminPassword("correct horse");
     await expect(verifyAdminCredentials("admin", "correct horse", {
       ADMIN_USERNAME: "admin",
-      ADMIN_PASSWORD: "correct horse",
+      ADMIN_PASSWORD_HASH,
     })).resolves.toBe(true);
     await expect(verifyAdminCredentials("admin", "incorrect", {
       ADMIN_USERNAME: "admin",
-      ADMIN_PASSWORD: "correct horse",
+      ADMIN_PASSWORD_HASH,
     })).resolves.toBe(false);
     await expect(verifyAdminCredentials("other", "correct horse", {
       ADMIN_USERNAME: "admin",
-      ADMIN_PASSWORD: "correct horse",
+      ADMIN_PASSWORD_HASH,
     })).resolves.toBe(false);
   });
 

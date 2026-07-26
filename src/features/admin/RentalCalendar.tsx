@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { SpaceTimeSlot } from "../../types";
 import type { AdminBooking } from "./RentalBookingList";
 
@@ -111,6 +111,10 @@ function SlotEditor({ slot, onSave }: { slot: SpaceTimeSlot; onSave: (slot: Spac
   const [draft, setDraft] = useState(slot);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    setDraft((current) => syncSlotDraft(current, slot));
+  }, [slot.id, slot.label, slot.startTime, slot.endTime, slot.isActive, slot.displayOrder]);
+
   async function save() {
     setSaving(true);
     try { await onSave(draft); } finally { setSaving(false); }
@@ -123,4 +127,8 @@ function SlotEditor({ slot, onSave }: { slot: SpaceTimeSlot; onSave: (slot: Spac
     <label><input type="checkbox" checked={draft.isActive} onChange={(event) => setDraft({ ...draft, isActive: event.target.checked })} />운영</label>
     <button type="button" disabled={saving} onClick={() => void save()}>저장</button>
   </div>;
+}
+
+export function syncSlotDraft(_currentDraft: SpaceTimeSlot, refreshedSlot: SpaceTimeSlot): SpaceTimeSlot {
+  return refreshedSlot;
 }
