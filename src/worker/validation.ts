@@ -22,6 +22,21 @@ function isCalendarDate(value: string): boolean {
   return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+function seoulCalendarDate(now: Date): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+export function isPastSeoulBookingDate(bookingDate: string, now = new Date()): boolean {
+  return bookingDate < seoulCalendarDate(now);
+}
+
 export function parseSpaceBooking(value: unknown): SpaceBookingInput {
   if (value === null || typeof value !== "object" || Array.isArray(value)) inputError("Invalid booking");
   const input = value as UnknownRecord;
@@ -37,6 +52,7 @@ export function parseSpaceBooking(value: unknown): SpaceBookingInput {
   requireLength(phone, "phone", 8, 24);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) inputError("Invalid email");
   if (!isCalendarDate(bookingDate)) inputError("Invalid bookingDate");
+  if (isPastSeoulBookingDate(bookingDate)) inputError("Invalid bookingDate");
   requireLength(timeSlotId, "timeSlotId", 1, 80);
   requireLength(purpose, "purpose", 2, 240);
   if (requestMessage.length > 2000) inputError("Invalid requestMessage");

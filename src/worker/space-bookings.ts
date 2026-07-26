@@ -1,5 +1,6 @@
 import type { SpaceBookingInput, SpaceBookingStatus } from "../types";
 import { getDateAvailability } from "./availability";
+import { isPastSeoulBookingDate } from "./validation";
 
 export const activeSpaceBookingStatuses: SpaceBookingStatus[] = ["pending", "approved"];
 
@@ -15,6 +16,12 @@ export class SpaceBookingUnavailableError extends Error {
   }
 }
 
+export class SpaceBookingPastDateError extends Error {
+  constructor() {
+    super("지난 날짜에는 예약할 수 없습니다.");
+  }
+}
+
 function isUniqueConstraintError(error: unknown): boolean {
   return error instanceof Error && /unique constraint/i.test(error.message);
 }
@@ -23,6 +30,7 @@ export async function createSpaceBooking(
   db: D1Database,
   input: SpaceBookingInput,
 ): Promise<{ bookingId: string; status: "pending" }> {
+  if (isPastSeoulBookingDate(input.bookingDate)) throw new SpaceBookingPastDateError();
   const slots = await getDateAvailability(db, input.bookingDate);
   const selectedSlot = slots.find((slot) => slot.id === input.timeSlotId);
   if (!selectedSlot || !selectedSlot.available) throw new SpaceBookingUnavailableError();

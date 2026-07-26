@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSpaceBooking } from "../src/worker/validation";
+import { isPastSeoulBookingDate, parseSpaceBooking } from "../src/worker/validation";
 
 const validBooking = {
   name: " 김요가 ",
@@ -40,5 +40,18 @@ describe("parseSpaceBooking", () => {
         website: "bot",
       }),
     ).toThrow();
+  });
+
+  it("rejects dates before the current Asia/Seoul calendar date", () => {
+    expect(() =>
+      parseSpaceBooking({ ...validBooking, bookingDate: "2026-07-25" }),
+    ).toThrow("Invalid bookingDate");
+  });
+
+  it("uses the Asia/Seoul date across a UTC day boundary", () => {
+    const lateUtcPreviousDay = new Date("2026-07-25T15:30:00.000Z");
+
+    expect(isPastSeoulBookingDate("2026-07-25", lateUtcPreviousDay)).toBe(true);
+    expect(isPastSeoulBookingDate("2026-07-26", lateUtcPreviousDay)).toBe(false);
   });
 });

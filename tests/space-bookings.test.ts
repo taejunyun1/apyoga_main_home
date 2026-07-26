@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   SpaceBookingConflictError,
+  SpaceBookingPastDateError,
   activeSpaceBookingStatuses,
   createSpaceBooking,
 } from "../src/worker/space-bookings";
@@ -39,8 +40,8 @@ const slots = [
     end_time: "16:00",
     is_active: 1,
     display_order: 2,
-    booked: 1,
-    blocked: 0,
+    booked: 0,
+    blocked: 1,
   },
 ];
 
@@ -73,12 +74,12 @@ describe("space bookings", () => {
     expect(activeSpaceBookingStatuses).toEqual(["pending", "approved"]);
   });
 
-  it("marks booked and blocked time slots unavailable", async () => {
+  it("marks blocked time slots unavailable", async () => {
     const availability = await getDateAvailability(dbWith(), "2026-08-10");
 
     expect(availability).toEqual([
       expect.objectContaining({ id: "morning", available: true }),
-      expect.objectContaining({ id: "afternoon", available: false, reason: "booked" }),
+      expect.objectContaining({ id: "afternoon", available: false, reason: "blocked" }),
     ]);
   });
 
@@ -86,6 +87,25 @@ describe("space bookings", () => {
     await expect(
       createSpaceBooking(dbWith({ insertError: new Error("UNIQUE constraint failed") }), booking),
     ).rejects.toBeInstanceOf(SpaceBookingConflictError);
+  });
+
+  it("rejects a past booking date before querying availability", async () => {
+    await expect(
+      createSpaceBooking(dbWith(), { ...booking, bookingDate: "2020-01-01" }),
+    ).rejects.toBeInstanceOf(SpaceBookingPastDateError);
+  });
+
+  it("rejects a past booking date submitted to the public API", async () => {
+    const response = await handleApiRequest(
+      new Request("https://example.test/api/space/bookings", {
+        method: "POST",
+        body: JSON.stringify({ ...booking, bookingDate: "2020-01-01" }),
+      }),
+      dbWith(),
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "입력값을 확인해 주세요." });
   });
 
   it("returns date availability and conflict JSON from the public API", async () => {

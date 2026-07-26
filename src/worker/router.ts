@@ -1,5 +1,10 @@
 import { getDateAvailability } from "./availability";
-import { SpaceBookingConflictError, SpaceBookingUnavailableError, createSpaceBooking } from "./space-bookings";
+import {
+  SpaceBookingConflictError,
+  SpaceBookingPastDateError,
+  SpaceBookingUnavailableError,
+  createSpaceBooking,
+} from "./space-bookings";
 import { parseSpaceBooking } from "./validation";
 
 function json(body: unknown, status = 200): Response {
@@ -24,6 +29,7 @@ export async function handleApiRequest(request: Request, db: D1Database): Promis
     } catch (error) {
       if (error instanceof SpaceBookingConflictError) return json({ error: error.message }, 409);
       if (error instanceof SpaceBookingUnavailableError) return json({ error: error.message }, 409);
+      if (error instanceof SpaceBookingPastDateError) return json({ error: error.message }, 400);
       return json({ error: "입력값을 확인해 주세요." }, 400);
     }
   }
