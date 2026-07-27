@@ -84,17 +84,42 @@ export async function loadPublicClassContent(request: PublicContentRequest = fet
   }
 }
 
+export function createPublicClassContentRequestDedupe(
+  request: () => Promise<PublicClassContent> = loadPublicClassContent,
+) {
+  let activeRequest: Promise<PublicClassContent> | undefined;
+  let lease = 0;
+
+  return {
+    acquire() {
+      lease += 1;
+      activeRequest ??= request();
+      return activeRequest;
+    },
+    release() {
+      const releasedLease = lease;
+      queueMicrotask(() => {
+        if (lease === releasedLease) activeRequest = undefined;
+      });
+    },
+  };
+}
+
 export function usePublicClassContent(enabled = true): PublicClassContent {
   const [content, setContent] = useState<PublicClassContent>(staticPublicClassContent);
+  const requestDedupe = useState(createPublicClassContentRequestDedupe)[0];
 
   useEffect(() => {
     if (!enabled) return;
     let mounted = true;
-    void loadPublicClassContent().then((nextContent) => {
+    void requestDedupe.acquire().then((nextContent) => {
       if (mounted) setContent(nextContent);
     });
-    return () => { mounted = false; };
-  }, [enabled]);
+    return () => {
+      mounted = false;
+      requestDedupe.release();
+    };
+  }, [enabled, requestDedupe]);
 
   return content;
 }

@@ -64,3 +64,18 @@ Completed on `feature/space-rental-booking`.
   property despite the frontend interface in the brief listing one. The loader
   intentionally derives MON–SUN labels from the retained static content, preserving
   compatibility without requiring an API change.
+
+## P1 StrictMode request deduplication (2026-07-27)
+
+- Added a per-hook-mount request dedupe to `usePublicClassContent()`. Its cleanup
+  releases the in-flight request on the next microtask: React StrictMode's immediate
+  development replay re-acquires the same request, while an actual unmount or a
+  public-to-non-public route transition clears it before a later page can reuse it.
+  The existing mounted guard, validated response behavior, and static fallback remain
+  unchanged.
+- TDD RED: `npm test -- --run tests/public-class-content.test.ts` failed because
+  `createPublicClassContentRequestDedupe` was not implemented.
+- GREEN: `npm test -- --run tests/public-class-content.test.ts` passed (3 tests);
+  `npm test -- --run tests/public-class-content.test.ts tests/landing-contract.test.ts`
+  passed (2 files, 5 tests); `npm run build` passed.
+- No booking, payment, member, or legacy integration was added.
