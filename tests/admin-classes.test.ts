@@ -59,6 +59,19 @@ describe("admin class content API", () => {
     expect(fixture.bindings.find((values) => values.includes("Quiet practice"))).toContain(null);
   });
 
+  it.each([
+    { displayOrder: "1" },
+    { isActive: null },
+  ])("rejects invalid POST class content field %o", async (invalidField) => {
+    const fixture = dbWith(true);
+    const response = await handleAdminClassesRequest(new Request("https://example.test/api/admin/classes/definitions", {
+      method: "POST", headers: { Cookie: "ap_space_admin=opaque", "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Hatha", summary: "Steady practice", ...invalidField }),
+    }), { ...baseEnv, DB: fixture.db });
+
+    expect(response?.status).toBe(400);
+  });
+
   it("ignores a caller supplied id and audits only persisted schedule fields", async () => {
     const fixture = dbWith(true);
     const response = await handleAdminClassesRequest(new Request("https://example.test/api/admin/classes/schedule", {

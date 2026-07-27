@@ -38,8 +38,10 @@ async function collection(request: Request, env: Env, kind: "schedule" | "defini
   const input = record(await request.json().catch(() => null));
   if (request.method === "POST") {
     const id = crypto.randomUUID();
-    const displayOrder = optionalInteger(input, "displayOrder") ?? 0;
-    const isActive = optionalBoolean(input, "isActive") ?? true;
+    const suppliedDisplayOrder = optionalInteger(input, "displayOrder");
+    const suppliedIsActive = optionalBoolean(input, "isActive");
+    const displayOrder = suppliedDisplayOrder === undefined ? 0 : suppliedDisplayOrder;
+    const isActive = suppliedIsActive === undefined ? true : suppliedIsActive;
     if (displayOrder === null || isActive === null) return json({ error: "Invalid class content" }, 400);
     if (isSchedule) {
       const weekday = optionalInteger(input, "weekday"); const title = optionalText(input, "title", 120); const startTime = optionalTime(input);

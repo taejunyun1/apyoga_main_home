@@ -62,3 +62,20 @@
 ### Fix commit
 
 - `91e49fee6526ae290ad2fbb35d394ff461f608c6` — `수업 콘텐츠 감사 처리 보완`
+
+## Review follow-up — POST field validation
+
+### Fix
+
+- POST defaults for `displayOrder` and `isActive` now apply only when their fields are `undefined`. Explicit `null` and wrong-type values remain invalid and return `400`.
+
+### TDD evidence
+
+- RED: `npm test -- --run tests/admin-classes.test.ts`
+  - Failed as expected: POST requests with `{ displayOrder: "1" }` and `{ isActive: null }` returned `201` instead of `400`.
+- GREEN: `npm test -- --run tests/admin-classes.test.ts`
+  - Passed: 1 file, 9 tests.
+
+### Fix commit
+
+- `수업 콘텐츠 POST 유효성 검증 보완`
