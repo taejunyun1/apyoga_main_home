@@ -79,3 +79,21 @@
 ### Fix commit
 
 - `수업 콘텐츠 POST 유효성 검증 보완`
+
+## Review follow-up — nonexistent class content writes
+
+### Fix
+
+- Schedule and definition `PATCH`/`DELETE` now return `404` when the requested ID does not exist.
+- Each write and its audit insert remain in one D1 batch. Update audits are inserted only when the target exists after the update; delete audits are conditionally inserted before deletion in the same batch. This prevents false audit events for missing IDs while preserving atomic successful writes.
+
+### TDD evidence
+
+- RED: `npm test -- --run tests/admin-classes.test.ts`
+  - Failed as expected: four missing-target schedule/definition `PATCH`/`DELETE` cases returned `200`/`204` rather than `404`.
+- GREEN: `npm test -- --run tests/admin-classes.test.ts`
+  - Passed: 1 file, 13 tests.
+- Focused validation: `npm test -- --run tests/class-content.test.ts tests/admin-classes.test.ts`
+  - Passed: 2 files, 14 tests.
+- Build validation: `npm run build`
+  - Passed.

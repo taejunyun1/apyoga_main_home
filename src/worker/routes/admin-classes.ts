@@ -23,8 +23,17 @@ function auditStatement(db: D1Database, action: string, entityType: string, id: 
   return db.prepare("INSERT INTO audit_logs (id, actor_type, action, entity_type, entity_id, details_json) VALUES (?, 'admin', ?, ?, ?, ?)")
     .bind(crypto.randomUUID(), action, entityType, id, JSON.stringify(details));
 }
+function auditStatementIfTargetExists(db: D1Database, action: string, entityType: string, id: string, details: Record<string, unknown>, table: string): D1PreparedStatement {
+  return db.prepare(`INSERT INTO audit_logs (id, actor_type, action, entity_type, entity_id, details_json) SELECT ?, 'admin', ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM ${table} WHERE id = ?)`)
+    .bind(crypto.randomUUID(), action, entityType, id, JSON.stringify(details), id);
+}
 async function mutateWithAudit(db: D1Database, mutation: D1PreparedStatement, action: string, entity: string, id: string, details: Record<string, unknown>): Promise<void> {
   await db.batch([mutation, auditStatement(db, action, entity, id, details)]);
+}
+async function mutateExistingWithAudit(db: D1Database, mutation: D1PreparedStatement, action: string, entity: string, id: string, details: Record<string, unknown>, table: string, auditFirst = false): Promise<boolean> {
+  const audit = auditStatementIfTargetExists(db, action, entity, id, details, table);
+  const results = await db.batch(auditFirst ? [audit, mutation] : [mutation, audit]);
+  return Number(results[auditFirst ? 1 : 0]?.meta?.changes ?? 0) > 0;
 }
 
 async function collection(request: Request, env: Env, kind: "schedule" | "definitions"): Promise<Response> {
@@ -75,9 +84,10 @@ async function collection(request: Request, env: Env, kind: "schedule" | "defini
         ...(displayOrder === undefined ? {} : { displayOrder }),
         ...(isActive === undefined ? {} : { isActive }),
       };
-      await mutateWithAudit(env.DB,
+      const updated = await mutateExistingWithAudit(env.DB,
         env.DB.prepare("UPDATE class_schedule_items SET weekday = COALESCE(?, weekday), start_time = CASE WHEN ? THEN ? ELSE start_time END, title = COALESCE(?, title), display_order = COALESCE(?, display_order), is_active = COALESCE(?, is_active), updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(weekday ?? null, startTime !== undefined ? 1 : 0, startTime ?? null, title ?? null, displayOrder ?? null, isActive === undefined ? null : Number(isActive), input.id),
-        `${entity}_updated`, entity, input.id, persisted);
+        `${entity}_updated`, entity, input.id, persisted, table);
+      if (!updated) return json({ error: "Not found" }, 404);
     } else {
       const name = optionalText(input, "name", 80); const summary = optionalText(input, "summary", 1000);
       if (name === null || summary === null || (name === undefined && summary === undefined && displayOrder === undefined && isActive === undefined)) return json({ error: "Invalid class definition" }, 400);
@@ -87,15 +97,17 @@ async function collection(request: Request, env: Env, kind: "schedule" | "defini
         ...(displayOrder === undefined ? {} : { displayOrder }),
         ...(isActive === undefined ? {} : { isActive }),
       };
-      await mutateWithAudit(env.DB,
+      const updated = await mutateExistingWithAudit(env.DB,
         env.DB.prepare("UPDATE class_definitions SET name = COALESCE(?, name), summary = COALESCE(?, summary), display_order = COALESCE(?, display_order), is_active = COALESCE(?, is_active), updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(name ?? null, summary ?? null, displayOrder ?? null, isActive === undefined ? null : Number(isActive), input.id),
-        `${entity}_updated`, entity, input.id, persisted);
+        `${entity}_updated`, entity, input.id, persisted, table);
+      if (!updated) return json({ error: "Not found" }, 404);
     }
     return json({ id: input.id });
   }
   if (request.method === "DELETE") {
     if (typeof input.id !== "string" || !input.id) return json({ error: "Invalid class content id" }, 400);
-    await mutateWithAudit(env.DB, env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(input.id), `${entity}_deleted`, entity, input.id, {});
+    const deleted = await mutateExistingWithAudit(env.DB, env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(input.id), `${entity}_deleted`, entity, input.id, {}, table, true);
+    if (!deleted) return json({ error: "Not found" }, 404);
     return new Response(null, { status: 204 });
   }
   return json({ error: "Not found" }, 404);

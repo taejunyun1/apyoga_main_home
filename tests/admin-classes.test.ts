@@ -3,10 +3,11 @@ import { handleAdminClassesRequest } from "../src/worker/routes/admin-classes";
 
 const baseEnv = { ADMIN_USERNAME: "admin", ADMIN_PASSWORD: "", RESEND_API_KEY: "", TURNSTILE_SECRET_KEY: "", PUBLIC_TURNSTILE_SITE_KEY: "", ADMIN_NOTIFICATION_EMAIL: "", EMAIL_FROM: "", SITE_URL: "", ASSETS: {} as Fetcher };
 
-function dbWith(session = false) {
+function dbWith(session = false, targetExists = true) {
   const queries: string[] = [];
   const batches: D1PreparedStatement[][] = [];
   const bindings: unknown[][] = [];
+  const executedAuditActions: string[] = [];
   return {
     queries,
     batches,
@@ -17,14 +18,28 @@ function dbWith(session = false) {
         return { bind: (...values: unknown[]) => {
           bindings.push(values);
           return {
+            query,
+            values,
             first: async () => query.includes("FROM admin_sessions") ? (session ? { id: values[0] } : null) : null,
             all: async () => ({ results: [] }),
             run: async () => ({ success: true, meta: { changes: 1 } }),
           };
         } } as unknown as D1PreparedStatement;
       },
-      batch: async (statements: D1PreparedStatement[]) => { batches.push(statements); return []; },
+      batch: async (statements: D1PreparedStatement[]) => {
+        batches.push(statements);
+        for (const statement of statements as Array<D1PreparedStatement & { query: string; values: unknown[] }>) {
+          if (statement.query.includes("INSERT INTO audit_logs") && (targetExists || !statement.query.includes("WHERE EXISTS"))) {
+            executedAuditActions.push(statement.values[1] as string);
+          }
+        }
+        return statements.map((statement) => ({
+          success: true,
+          meta: { changes: ((statement as unknown as { query: string }).query.match(/^(UPDATE|DELETE)/) ? Number(targetExists) : 1) },
+        }));
+      },
     } as D1Database,
+    executedAuditActions,
   };
 }
 
@@ -112,5 +127,22 @@ describe("admin class content API", () => {
       body: JSON.stringify({ id: "tuesday-morning", title: "Early practice" }),
     }), { ...baseEnv, DB: fixture.db });
     expect(response?.status).toBe(200);
+  });
+
+  it.each([
+    ["schedule", "PATCH", { id: "missing", title: "Early practice" }, "class_schedule_item_updated"],
+    ["schedule", "DELETE", { id: "missing" }, "class_schedule_item_deleted"],
+    ["definitions", "PATCH", { id: "missing", name: "Vinyasa" }, "class_definition_updated"],
+    ["definitions", "DELETE", { id: "missing" }, "class_definition_deleted"],
+  ])("returns 404 and writes no audit event when %s %s target is absent", async (kind, method, body, action) => {
+    const fixture = dbWith(true, false);
+    const response = await handleAdminClassesRequest(new Request(`https://example.test/api/admin/classes/${kind}`, {
+      method,
+      headers: { Cookie: "ap_space_admin=opaque", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }), { ...baseEnv, DB: fixture.db });
+
+    expect(response?.status).toBe(404);
+    expect(fixture.executedAuditActions).not.toContain(action);
   });
 });
