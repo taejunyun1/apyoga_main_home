@@ -10,7 +10,9 @@ const validItems = [
   { weekday: 1, startTime: "06:10", title: "새벽요가 · 시은", displayOrder: 1 },
 ];
 
-function pngFile(contents: BlobPart[] = ["png"]): File {
+function pngFile(contents: BlobPart[] = [new Uint8Array([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+])]): File {
   return new File(contents, "schedule.png", { type: "image/png" });
 }
 
@@ -46,6 +48,17 @@ describe("schedule image analysis", () => {
       "key",
       fetcher,
     )).rejects.toThrow("JPG, PNG 또는 WEBP");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("rejects an image whose bytes do not match its declared MIME type without calling OpenAI", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const spoofedPng = new File([new Uint8Array([0xff, 0xd8, 0xff])], "schedule.png", {
+      type: "image/png",
+    });
+
+    await expect(analyzeScheduleImage(spoofedPng, "key", fetcher))
+      .rejects.toThrow("JPG, PNG 또는 WEBP");
     expect(fetcher).not.toHaveBeenCalled();
   });
 
