@@ -73,6 +73,10 @@ function validateItem(value: unknown): ScheduleImportItem {
   };
 }
 
+function compareText(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function completedOutputText(response: unknown): string {
   if (!isRecord(response) || response.status !== "completed" || !Array.isArray(response.output)) {
     throw new Error("AI 분석 결과가 올바르지 않습니다.");
@@ -160,5 +164,9 @@ export async function analyzeScheduleImage(
   if (parsed.items.length > SCHEDULE_IMAGE_MAX_ITEMS) {
     throw new Error("시간표는 최대 50개 항목만 적용할 수 있습니다.");
   }
-  return parsed.items.map(validateItem);
+  return [...parsed.items.map(validateItem)].sort((left, right) =>
+    left.weekday - right.weekday
+    || left.displayOrder - right.displayOrder
+    || compareText(left.startTime, right.startTime)
+    || compareText(left.title, right.title));
 }

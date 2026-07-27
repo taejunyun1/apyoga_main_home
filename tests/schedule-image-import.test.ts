@@ -103,6 +103,27 @@ describe("schedule image analysis", () => {
     await expect(analyzeScheduleImage(pngFile(), "key", fetcher)).resolves.toEqual(validItems);
   });
 
+  it("returns AI schedule items ordered by weekday, display order, start time, and title", async () => {
+    const items = [
+      { weekday: 2, startTime: "09:00", title: "수요일 수업", displayOrder: 0 },
+      { weekday: 0, startTime: "10:00", title: "월요일 늦은 수업", displayOrder: 1 },
+      { weekday: 1, startTime: "08:00", title: "화요일 수업", displayOrder: 2 },
+      { weekday: 0, startTime: "08:00", title: "월요일 이른 수업", displayOrder: 1 },
+      { weekday: 0, startTime: "08:00", title: "가 수업", displayOrder: 1 },
+      { weekday: 0, startTime: "08:00", title: "나 수업", displayOrder: 1 },
+    ];
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(openAiResponse(items));
+
+    await expect(analyzeScheduleImage(pngFile(), "key", fetcher)).resolves.toEqual([
+      items[4],
+      items[5],
+      items[3],
+      items[1],
+      items[2],
+      items[0],
+    ]);
+  });
+
   it.each([
     [{ weekday: 7, startTime: "06:10", title: "요가", displayOrder: 1 }],
     [{ weekday: 1, startTime: "6:10", title: "요가", displayOrder: 1 }],
