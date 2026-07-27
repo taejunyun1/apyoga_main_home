@@ -110,13 +110,19 @@ export function usePublicClassContent(enabled = true): PublicClassContent {
   const requestDedupe = useState(createPublicClassContentRequestDedupe)[0];
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      setContent(staticPublicClassContent);
+      return;
+    }
+
     let mounted = true;
     void requestDedupe.acquire().then((nextContent) => {
       if (mounted) setContent(nextContent);
     });
+
     return () => {
       mounted = false;
+      setContent(staticPublicClassContent);
       requestDedupe.release();
     };
   }, [enabled, requestDedupe]);

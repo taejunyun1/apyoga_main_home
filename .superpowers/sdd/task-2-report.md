@@ -79,3 +79,15 @@ Completed on `feature/space-rental-booking`.
   `npm test -- --run tests/public-class-content.test.ts tests/landing-contract.test.ts`
   passed (2 files, 5 tests); `npm run build` passed.
 - No booking, payment, member, or legacy integration was added.
+
+## P1 public-route stale-content reset (2026-07-27)
+
+- `usePublicClassContent()` now restores `staticPublicClassContent` both when the
+  hook is disabled on rental/admin routes and when an enabled public hook cleans
+  up. This prevents prior API data from appearing during a subsequent public-page
+  request while retaining the existing StrictMode in-flight request dedupe.
+- TDD RED: focused hook lifecycle tests failed because neither route disable nor
+  cleanup reset the retained stale content.
+- GREEN: `npm test -- --run tests/public-class-content.test.ts` passed (5 tests);
+  `npm test -- --run tests/public-class-content.test.ts tests/landing-contract.test.ts`
+  passed (2 files, 7 tests); `npm run build` passed.
