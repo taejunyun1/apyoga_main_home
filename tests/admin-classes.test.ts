@@ -5,17 +5,25 @@ const baseEnv = { ADMIN_USERNAME: "admin", ADMIN_PASSWORD: "", RESEND_API_KEY: "
 
 function dbWith(session = false) {
   const queries: string[] = [];
+  const batches: D1PreparedStatement[][] = [];
+  const bindings: unknown[][] = [];
   return {
     queries,
+    batches,
+    bindings,
     db: {
       prepare(query: string) {
         queries.push(query);
-        return { bind: (...values: unknown[]) => ({
-          first: async () => query.includes("FROM admin_sessions") ? (session ? { id: values[0] } : null) : null,
-          all: async () => ({ results: [] }),
-          run: async () => ({ success: true, meta: { changes: 1 } }),
-        }) } as unknown as D1PreparedStatement;
+        return { bind: (...values: unknown[]) => {
+          bindings.push(values);
+          return {
+            first: async () => query.includes("FROM admin_sessions") ? (session ? { id: values[0] } : null) : null,
+            all: async () => ({ results: [] }),
+            run: async () => ({ success: true, meta: { changes: 1 } }),
+          };
+        } } as unknown as D1PreparedStatement;
       },
+      batch: async (statements: D1PreparedStatement[]) => { batches.push(statements); return []; },
     } as D1Database,
   };
 }
@@ -36,6 +44,43 @@ describe("admin class content API", () => {
 
     expect(response?.status).toBe(201);
     expect(fixture.queries.find((query) => query.includes("INSERT INTO audit_logs"))).toBeTruthy();
+    expect(fixture.batches).toHaveLength(1);
+    expect(fixture.batches[0]).toHaveLength(2);
+  });
+
+  it("creates schedules without a start time as null", async () => {
+    const fixture = dbWith(true);
+    const response = await handleAdminClassesRequest(new Request("https://example.test/api/admin/classes/schedule", {
+      method: "POST", headers: { Cookie: "ap_space_admin=opaque", "Content-Type": "application/json" },
+      body: JSON.stringify({ weekday: 0, title: "Quiet practice" }),
+    }), { ...baseEnv, DB: fixture.db });
+
+    expect(response?.status).toBe(201);
+    expect(fixture.bindings.find((values) => values.includes("Quiet practice"))).toContain(null);
+  });
+
+  it("ignores a caller supplied id and audits only persisted schedule fields", async () => {
+    const fixture = dbWith(true);
+    const response = await handleAdminClassesRequest(new Request("https://example.test/api/admin/classes/schedule", {
+      method: "POST", headers: { Cookie: "ap_space_admin=opaque", "Content-Type": "application/json" },
+      body: JSON.stringify({ id: "caller-id", weekday: 1, startTime: "06:10", title: "Morning practice", secret: "never audit" }),
+    }), { ...baseEnv, DB: fixture.db });
+
+    const body = await response?.json() as { id: string };
+    expect(body.id).not.toBe("caller-id");
+    const auditValues = fixture.bindings.find((values) => values.includes("class_schedule_item_created"));
+    expect(auditValues?.at(-1)).toBe(JSON.stringify({ weekday: 1, startTime: "06:10", title: "Morning practice", displayOrder: 0, isActive: true }));
+  });
+
+  it("batches every definition deletion with its audit insert", async () => {
+    const fixture = dbWith(true);
+    const response = await handleAdminClassesRequest(new Request("https://example.test/api/admin/classes/definitions", {
+      method: "DELETE", headers: { Cookie: "ap_space_admin=opaque", "Content-Type": "application/json" }, body: JSON.stringify({ id: "hatha" }),
+    }), { ...baseEnv, DB: fixture.db });
+
+    expect(response?.status).toBe(204);
+    expect(fixture.batches).toHaveLength(1);
+    expect(fixture.batches[0]).toHaveLength(2);
   });
 
   it("rejects an invalid schedule time on update", async () => {

@@ -19,8 +19,12 @@ function optionalTime(input: Record<string, unknown>): string | null | undefined
   if (!("startTime" in input)) return undefined;
   return input.startTime === null || (typeof input.startTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(input.startTime)) ? input.startTime as string | null : false;
 }
-async function audit(db: D1Database, action: string, entityType: string, id: string, details: unknown) {
-  await db.prepare("INSERT INTO audit_logs (id, actor_type, action, entity_type, entity_id, details_json) VALUES (?, 'admin', ?, ?, ?, ?)").bind(crypto.randomUUID(), action, entityType, id, JSON.stringify(details)).run();
+function auditStatement(db: D1Database, action: string, entityType: string, id: string, details: Record<string, unknown>): D1PreparedStatement {
+  return db.prepare("INSERT INTO audit_logs (id, actor_type, action, entity_type, entity_id, details_json) VALUES (?, 'admin', ?, ?, ?, ?)")
+    .bind(crypto.randomUUID(), action, entityType, id, JSON.stringify(details));
+}
+async function mutateWithAudit(db: D1Database, mutation: D1PreparedStatement, action: string, entity: string, id: string, details: Record<string, unknown>): Promise<void> {
+  await db.batch([mutation, auditStatement(db, action, entity, id, details)]);
 }
 
 async function collection(request: Request, env: Env, kind: "schedule" | "definitions"): Promise<Response> {
@@ -32,21 +36,26 @@ async function collection(request: Request, env: Env, kind: "schedule" | "defini
     return json({ [kind]: result.results });
   }
   const input = record(await request.json().catch(() => null));
-  const id = typeof input.id === "string" && input.id ? input.id : crypto.randomUUID();
   if (request.method === "POST") {
+    const id = crypto.randomUUID();
     const displayOrder = optionalInteger(input, "displayOrder") ?? 0;
     const isActive = optionalBoolean(input, "isActive") ?? true;
     if (displayOrder === null || isActive === null) return json({ error: "Invalid class content" }, 400);
     if (isSchedule) {
       const weekday = optionalInteger(input, "weekday"); const title = optionalText(input, "title", 120); const startTime = optionalTime(input);
-      if (weekday === undefined || weekday === null || weekday < 0 || weekday > 6 || title === undefined || title === null || startTime === false || startTime === undefined) return json({ error: "Invalid class schedule item" }, 400);
-      await env.DB.prepare("INSERT INTO class_schedule_items (id, weekday, start_time, title, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?)").bind(id, weekday, startTime, title, displayOrder, Number(isActive)).run();
+      if (weekday === undefined || weekday === null || weekday < 0 || weekday > 6 || title === undefined || title === null || startTime === false) return json({ error: "Invalid class schedule item" }, 400);
+      const persisted = { weekday, startTime: startTime ?? null, title, displayOrder, isActive };
+      await mutateWithAudit(env.DB,
+        env.DB.prepare("INSERT INTO class_schedule_items (id, weekday, start_time, title, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?)").bind(id, weekday, persisted.startTime, title, displayOrder, Number(isActive)),
+        `${entity}_created`, entity, id, persisted);
     } else {
       const name = optionalText(input, "name", 80); const summary = optionalText(input, "summary", 1000);
       if (name === undefined || name === null || summary === undefined || summary === null) return json({ error: "Invalid class definition" }, 400);
-      await env.DB.prepare("INSERT INTO class_definitions (id, name, summary, display_order, is_active) VALUES (?, ?, ?, ?, ?)").bind(id, name, summary, displayOrder, Number(isActive)).run();
+      const persisted = { name, summary, displayOrder, isActive };
+      await mutateWithAudit(env.DB,
+        env.DB.prepare("INSERT INTO class_definitions (id, name, summary, display_order, is_active) VALUES (?, ?, ?, ?, ?)").bind(id, name, summary, displayOrder, Number(isActive)),
+        `${entity}_created`, entity, id, persisted);
     }
-    await audit(env.DB, `${entity}_created`, entity, id, input);
     return json({ id }, 201);
   }
   if (request.method === "PATCH") {
@@ -57,17 +66,35 @@ async function collection(request: Request, env: Env, kind: "schedule" | "defini
       const weekday = optionalInteger(input, "weekday"); const title = optionalText(input, "title", 120); const startTime = optionalTime(input);
       if (weekday === null || (typeof weekday === "number" && (weekday < 0 || weekday > 6)) || title === null || startTime === false) return json({ error: "Invalid class schedule item" }, 400);
       if (weekday === undefined && title === undefined && startTime === undefined && displayOrder === undefined && isActive === undefined) return json({ error: "Invalid class schedule item" }, 400);
-      await env.DB.prepare("UPDATE class_schedule_items SET weekday = COALESCE(?, weekday), start_time = CASE WHEN ? THEN ? ELSE start_time END, title = COALESCE(?, title), display_order = COALESCE(?, display_order), is_active = COALESCE(?, is_active), updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(weekday ?? null, startTime !== undefined ? 1 : 0, startTime ?? null, title ?? null, displayOrder ?? null, isActive === undefined ? null : Number(isActive), input.id).run();
+      const persisted = {
+        ...(weekday === undefined ? {} : { weekday }),
+        ...(startTime === undefined ? {} : { startTime }),
+        ...(title === undefined ? {} : { title }),
+        ...(displayOrder === undefined ? {} : { displayOrder }),
+        ...(isActive === undefined ? {} : { isActive }),
+      };
+      await mutateWithAudit(env.DB,
+        env.DB.prepare("UPDATE class_schedule_items SET weekday = COALESCE(?, weekday), start_time = CASE WHEN ? THEN ? ELSE start_time END, title = COALESCE(?, title), display_order = COALESCE(?, display_order), is_active = COALESCE(?, is_active), updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(weekday ?? null, startTime !== undefined ? 1 : 0, startTime ?? null, title ?? null, displayOrder ?? null, isActive === undefined ? null : Number(isActive), input.id),
+        `${entity}_updated`, entity, input.id, persisted);
     } else {
       const name = optionalText(input, "name", 80); const summary = optionalText(input, "summary", 1000);
       if (name === null || summary === null || (name === undefined && summary === undefined && displayOrder === undefined && isActive === undefined)) return json({ error: "Invalid class definition" }, 400);
-      await env.DB.prepare("UPDATE class_definitions SET name = COALESCE(?, name), summary = COALESCE(?, summary), display_order = COALESCE(?, display_order), is_active = COALESCE(?, is_active), updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(name ?? null, summary ?? null, displayOrder ?? null, isActive === undefined ? null : Number(isActive), input.id).run();
+      const persisted = {
+        ...(name === undefined ? {} : { name }),
+        ...(summary === undefined ? {} : { summary }),
+        ...(displayOrder === undefined ? {} : { displayOrder }),
+        ...(isActive === undefined ? {} : { isActive }),
+      };
+      await mutateWithAudit(env.DB,
+        env.DB.prepare("UPDATE class_definitions SET name = COALESCE(?, name), summary = COALESCE(?, summary), display_order = COALESCE(?, display_order), is_active = COALESCE(?, is_active), updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(name ?? null, summary ?? null, displayOrder ?? null, isActive === undefined ? null : Number(isActive), input.id),
+        `${entity}_updated`, entity, input.id, persisted);
     }
-    await audit(env.DB, `${entity}_updated`, entity, input.id, input); return json({ id: input.id });
+    return json({ id: input.id });
   }
   if (request.method === "DELETE") {
     if (typeof input.id !== "string" || !input.id) return json({ error: "Invalid class content id" }, 400);
-    await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(input.id).run(); await audit(env.DB, `${entity}_deleted`, entity, input.id, {}); return new Response(null, { status: 204 });
+    await mutateWithAudit(env.DB, env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(input.id), `${entity}_deleted`, entity, input.id, {});
+    return new Response(null, { status: 204 });
   }
   return json({ error: "Not found" }, 404);
 }
