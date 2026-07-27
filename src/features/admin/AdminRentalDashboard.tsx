@@ -10,6 +10,18 @@ import { RentalCalendar, type AdminBlockedSlot } from "./RentalCalendar";
 
 export const adminRentalActions = ["approve", "reject", "cancel", "complete", "block", "editSlot"] as const;
 
+export function shouldShowAdminDashboardLoading(loading: boolean, hasLoaded: boolean): boolean {
+  return loading && !hasLoaded;
+}
+
+export async function reloadAfterAdminClassMutation(
+  mutate: () => Promise<void>,
+  reload: () => Promise<void>,
+): Promise<void> {
+  await mutate();
+  await reload();
+}
+
 function seoulToday(): string {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value;
@@ -33,8 +45,9 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
   const [workingId, setWorkingId] = useState<string>();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
 
-  const reload = async () => {
+  const reload = async (throwOnError = false) => {
     setLoading(true);
     setError(undefined);
     try {
@@ -71,7 +84,11 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
       })));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "관리자 데이터를 불러오지 못했습니다.");
-    } finally { setLoading(false); }
+      if (throwOnError) throw reason;
+    } finally {
+      setLoading(false);
+      setHasLoaded(true);
+    }
   };
 
   useEffect(() => { void reload(); }, []);
@@ -110,8 +127,10 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "시간대를 저장하지 못했습니다."); }
   }
   async function mutateClassContent(url: string, method: "POST" | "PATCH" | "DELETE", body: unknown) {
-    await request(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    await reload();
+    await reloadAfterAdminClassMutation(
+      () => request(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+      () => reload(true),
+    );
   }
   async function logout() { await request("/api/admin/logout", { method: "POST" }); onLogout(); }
 
@@ -122,7 +141,7 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
     <section className="admin-summary" aria-label="대관 요약">
       <div><span>대기 신청</span><strong>{summary.pending}</strong></div><div><span>오늘 대관</span><strong>{summary.today}</strong></div><div><span>이번 달 운영</span><strong>{summary.month}</strong></div>
     </section>
-    {loading ? <p className="admin-loading">운영 데이터를 불러오고 있습니다.</p> : <>
+    {shouldShowAdminDashboardLoading(loading, hasLoaded) ? <p className="admin-loading">운영 데이터를 불러오고 있습니다.</p> : <>
       <RentalBookingList bookings={bookings} workingId={workingId} onAction={(bookingId, actionName) => void action(bookingId, actionName)} />
       <RentalCalendar bookings={bookings} blocks={blocks} slots={slots} onBlock={addBlock} onDeleteBlock={deleteBlock} onSaveSlot={saveSlot} />
       <ClassContentManager

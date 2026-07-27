@@ -70,6 +70,14 @@ it("allows the public read-only class content endpoint", () => {
   expectSmokeToPass("content.ts", 'fetch("/api/classes/content")');
 });
 
+it.each([
+  "/api/classes/content/bookings",
+  "/api/classes/yoga/enroll",
+  "/api/classes/schedule/reservations",
+])("rejects class booking paths outside the exact public content endpoint: %s", (endpoint) => {
+  expect(runSmokeWith("class-booking.ts", `fetch("${endpoint}")`)).toContain("class-booking.ts");
+});
+
 it("rejects hard-coded secret values while allowing secret names to remain in source", () => {
   expect(runSmokeWith("secrets.ts", 'const RESEND_API_KEY = "re_1234567890abcdefghijklmnop";')).toContain("secrets.ts");
 });
