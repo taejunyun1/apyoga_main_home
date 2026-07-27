@@ -1,0 +1,154 @@
+export interface ScheduleImportItem {
+  weekday: number;
+  startTime: string;
+  title: string;
+  displayOrder: number;
+}
+
+export const SCHEDULE_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+const acceptedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const validTime = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const scheduleImportSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["items"],
+  properties: {
+    items: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["weekday", "startTime", "title", "displayOrder"],
+        properties: {
+          weekday: { type: "integer", minimum: 0, maximum: 6 },
+          startTime: { type: "string", pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" },
+          title: { type: "string", minLength: 1, maxLength: 120 },
+          displayOrder: { type: "integer" },
+        },
+      },
+    },
+  },
+} as const;
+
+function toBase64(bytes: Uint8Array): string {
+  const chunkSize = 0x8000;
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function validateItem(value: unknown): ScheduleImportItem {
+  if (!isRecord(value)
+    || !Number.isInteger(value.weekday)
+    || (value.weekday as number) < 0
+    || (value.weekday as number) > 6
+    || typeof value.startTime !== "string"
+    || !validTime.test(value.startTime)
+    || typeof value.title !== "string"
+    || value.title.trim().length < 1
+    || value.title.length > 120
+    || !Number.isInteger(value.displayOrder)) {
+    throw new Error("AI 분석 결과가 올바르지 않습니다.");
+  }
+  return {
+    weekday: value.weekday as number,
+    startTime: value.startTime,
+    title: value.title,
+    displayOrder: value.displayOrder as number,
+  };
+}
+
+function completedOutputText(response: unknown): string {
+  if (!isRecord(response) || response.status !== "completed" || !Array.isArray(response.output)) {
+    throw new Error("AI 분석 결과가 올바르지 않습니다.");
+  }
+  const texts = response.output.flatMap((output) => {
+    if (!isRecord(output)
+      || output.type !== "message"
+      || output.status !== "completed"
+      || !Array.isArray(output.content)) {
+      return [];
+    }
+    return output.content.flatMap((content) =>
+      isRecord(content) && content.type === "output_text" && typeof content.text === "string"
+        ? [content.text]
+        : []);
+  });
+  if (texts.length !== 1) throw new Error("AI 분석 결과가 올바르지 않습니다.");
+  return texts[0];
+}
+
+export async function analyzeScheduleImage(
+  file: File,
+  apiKey: string,
+  fetcher: typeof fetch = fetch,
+): Promise<ScheduleImportItem[]> {
+  if (!acceptedImageTypes.has(file.type)) {
+    throw new Error("JPG, PNG 또는 WEBP 이미지만 올릴 수 있습니다.");
+  }
+  if (file.size === 0 || file.size > SCHEDULE_IMAGE_MAX_BYTES) {
+    throw new Error("이미지는 5MB 이하만 올릴 수 있습니다.");
+  }
+  if (!apiKey) throw new Error("AI 분석 키가 설정되지 않았습니다.");
+
+  const imageBytes = new Uint8Array(await file.arrayBuffer());
+  const response = await fetcher("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "gpt-5.6-sol",
+      store: false,
+      input: [{
+        role: "user",
+        content: [
+          {
+            type: "input_text",
+            text: [
+              "이미지에서 요가 시간표 항목을 읽으세요.",
+              "읽을 수 없거나 모호한 항목은 생략하고 값을 추측하거나 만들어 내지 마세요.",
+              "weekday는 0(일요일)부터 6(토요일), startTime은 HH:MM, title은 1~120자, displayOrder는 정수로만 반환하세요.",
+            ].join(" "),
+          },
+          {
+            type: "input_image",
+            image_url: `data:${file.type};base64,${toBase64(imageBytes)}`,
+            detail: "original",
+          },
+        ],
+      }],
+      text: {
+        format: {
+          type: "json_schema",
+          name: "schedule_import",
+          strict: true,
+          schema: scheduleImportSchema,
+        },
+      },
+    }),
+  });
+
+  if (!response.ok) throw new Error("AI 이미지 분석에 실패했습니다.");
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(completedOutputText(await response.json()));
+  } catch (error) {
+    if (error instanceof Error && error.message === "AI 분석 결과가 올바르지 않습니다.") throw error;
+    throw new Error("AI 분석 결과가 올바르지 않습니다.");
+  }
+  if (!isRecord(parsed) || !Array.isArray(parsed.items)) {
+    throw new Error("AI 분석 결과가 올바르지 않습니다.");
+  }
+  return parsed.items.map(validateItem);
+}

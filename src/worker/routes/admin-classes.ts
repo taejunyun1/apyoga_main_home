@@ -1,5 +1,6 @@
 import { hasActiveAdminSession, parseAdminCookie } from "../admin-auth";
 import type { Env } from "../env";
+import { analyzeScheduleImage } from "../schedule-image-import";
 
 function json(body: unknown, status = 200): Response { return Response.json(body, { status }); }
 function record(value: unknown): Record<string, unknown> { return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {}; }
@@ -117,6 +118,12 @@ export async function handleAdminClassesRequest(request: Request, env: Env): Pro
   const path = new URL(request.url).pathname;
   if (!path.startsWith("/api/admin/classes/")) return undefined;
   if (!await hasActiveAdminSession(env.DB, parseAdminCookie(request.headers.get("Cookie")))) return json({ error: "Unauthorized" }, 401);
+  if (request.method === "POST" && path === "/api/admin/classes/schedule/import") {
+    const images: unknown[] = (await request.formData()).getAll("image");
+    if (images.length === 0 || !(images[0] instanceof File)) return json({ error: "시간표 이미지를 선택해 주세요." }, 400);
+    if (images.length !== 1) return json({ error: "시간표 이미지는 한 장만 선택해 주세요." }, 400);
+    return json({ items: await analyzeScheduleImage(images[0], env.OPENAI_API_KEY) });
+  }
   if (path === "/api/admin/classes/schedule") return collection(request, env, "schedule");
   if (path === "/api/admin/classes/definitions") return collection(request, env, "definitions");
   return json({ error: "Not found" }, 404);

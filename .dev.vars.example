@@ -3,5 +3,6 @@ RESEND_API_KEY=
 ADMIN_USERNAME=
 ADMIN_PASSWORD=
 TURNSTILE_SECRET_KEY=
+OPENAI_API_KEY=
 # This is a public site key, not a secret. Use it only for local Turnstile rendering.
 PUBLIC_TURNSTILE_SITE_KEY=

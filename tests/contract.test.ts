@@ -8,6 +8,7 @@ describe("Worker configuration contract", () => {
       "ADMIN_USERNAME",
       "ADMIN_PASSWORD",
       "TURNSTILE_SECRET_KEY",
+      "OPENAI_API_KEY",
     ]);
   });
 });
