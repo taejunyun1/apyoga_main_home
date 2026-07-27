@@ -1,6 +1,6 @@
 # A.P YOGA Space
 
-무료 공간 대관 MVP입니다. 공개 랜딩·대관 신청과 `/admin` 대관 운영·수업 콘텐츠 관리를 포함하며, 기존 수업 예약/CRM은 연결하지 않습니다. 관리자는 `/admin`의 `수업 관리`에서 공개 주간 시간표와 수업 소개를 추가·수정·삭제할 수 있습니다.
+무료 공간 대관 MVP입니다. 공개 랜딩·대관 신청과 `/admin` 대관 운영·수업 콘텐츠 관리를 포함하며, 기존 수업 예약/CRM은 연결하지 않습니다. 관리자는 `/admin`의 `수업 관리`에서 공개 주간 시간표와 수업 소개를 추가·수정·삭제할 수 있습니다. 시간표 사진을 올리면 분석 결과를 먼저 편집할 수 있으며, 확인 후 저장된 전체 시간표를 한 번에 교체할 수 있습니다.
 
 ## Development requirements
 
@@ -44,6 +44,7 @@ This project deliberately ships no credentials. Copy `.dev.vars.example` to a pr
    npx wrangler secret put ADMIN_USERNAME
    npx wrangler secret put ADMIN_PASSWORD
    npx wrangler secret put TURNSTILE_SECRET_KEY
+   npx wrangler secret put OPENAI_API_KEY
    ```
 
    Verify the Resend sender domain before using `EMAIL_FROM`. Create a Cloudflare Turnstile widget for `apyoga.co.kr` and put its public site key in `PUBLIC_TURNSTILE_SITE_KEY` (a Worker var, not a secret). `ADMIN_NOTIFICATION_EMAIL` is configured as `apyoga.app@gmail.com`; confirm it is the intended notification mailbox.

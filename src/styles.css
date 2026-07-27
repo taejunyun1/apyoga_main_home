@@ -378,3 +378,33 @@ button:focus-visible, a:focus-visible { outline: 2px solid #171717; outline-offs
   .scroll-schedule-overlay { margin-top: 0; }
   .booking-calendar__days button { transition: none; }
 }
+
+.schedule-image-import { padding: 5rem clamp(1.25rem, 4vw, 4rem); border-bottom: 1px solid #171717; }
+.schedule-image-import__intro { max-width: 42rem; margin: 1.5rem 0 2.5rem; font-size: .78rem; line-height: 1.6; }
+.schedule-image-import__analyze { display: flex; align-items: end; gap: 1rem; border-top: 1px solid #171717; border-bottom: 1px solid #171717; padding: 1rem 0; font-size: .68rem; }
+.schedule-image-import__analyze label { display: grid; flex: 1; gap: .45rem; }
+.schedule-image-import__analyze input { width: 100%; font: inherit; }
+.schedule-image-import__analyze button, .schedule-image-import__row button, .schedule-image-import__footer button { border: 0; border-bottom: 1px solid #171717; padding: 0 0 .2rem; background: transparent; color: inherit; font: inherit; white-space: nowrap; }
+.schedule-image-import button:disabled { opacity: .45; }
+.schedule-image-import__analyze > span { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-image-import__error { margin: 1rem 0 0; color: #9c351e; font-size: .68rem; line-height: 1.4; }
+.schedule-image-import__drafts { margin-top: 3rem; }
+.schedule-image-import__draft-heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .8rem; }
+.schedule-image-import__draft-heading h3 { margin: 0; font-size: 1.35rem; font-weight: 400; letter-spacing: -.035em; }
+.schedule-image-import__draft-heading span { font-size: .62rem; }
+.schedule-image-import__rows { border-bottom: 1px solid #171717; }
+.schedule-image-import__row { display: grid; grid-template-columns: .65fr .8fr 1.7fr .55fr auto; gap: .8rem; align-items: end; border-top: 1px solid #171717; padding: .8rem 0; font-size: .68rem; }
+.schedule-image-import__row label { display: grid; min-width: 0; gap: .35rem; }
+.schedule-image-import__row input, .schedule-image-import__row select { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid #171717; border-radius: 0; padding: .5rem 0; background: transparent; color: inherit; font: inherit; outline: 0; }
+.schedule-image-import__footer { display: flex; align-items: center; gap: 1.2rem; padding-top: 1rem; font-size: .68rem; }
+.schedule-image-import__footer p { flex: 1; margin: 0; text-align: right; }
+
+@media (max-width: 760px) {
+  .schedule-image-import { padding: 3.5rem 1.25rem; }
+  .schedule-image-import__analyze { align-items: stretch; flex-direction: column; }
+  .schedule-image-import__analyze > span { max-width: 100%; }
+  .schedule-image-import__row { grid-template-columns: 1fr 1fr; }
+  .schedule-image-import__row label:nth-child(3) { grid-column: 1 / -1; }
+  .schedule-image-import__footer { align-items: stretch; flex-direction: column; }
+  .schedule-image-import__footer p { text-align: left; }
+}

@@ -7,6 +7,7 @@ import {
 } from "./ClassContentManager";
 import { RentalBookingList, type AdminBooking } from "./RentalBookingList";
 import { RentalCalendar, type AdminBlockedSlot } from "./RentalCalendar";
+import { ScheduleImageImport, type ScheduleImportItem } from "./ScheduleImageImport";
 
 export const adminRentalActions = ["approve", "reject", "cancel", "complete", "block", "editSlot"] as const;
 
@@ -132,6 +133,22 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
       () => reload(true),
     );
   }
+  async function analyzeScheduleImage(file: File): Promise<ScheduleImportItem[]> {
+    const form = new FormData();
+    form.set("image", file);
+    return (await request<{ items: ScheduleImportItem[] }>("/api/admin/classes/schedule/import", {
+      method: "POST",
+      body: form,
+    })).items;
+  }
+  async function applyImportedSchedule(items: ScheduleImportItem[]) {
+    await request("/api/admin/classes/schedule", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items }),
+    });
+    await reload(true);
+  }
   async function logout() { await request("/api/admin/logout", { method: "POST" }); onLogout(); }
 
   return <main className="admin-dashboard">
@@ -144,6 +161,7 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
     {shouldShowAdminDashboardLoading(loading, hasLoaded) ? <p className="admin-loading">운영 데이터를 불러오고 있습니다.</p> : <>
       <RentalBookingList bookings={bookings} workingId={workingId} onAction={(bookingId, actionName) => void action(bookingId, actionName)} />
       <RentalCalendar bookings={bookings} blocks={blocks} slots={slots} onBlock={addBlock} onDeleteBlock={deleteBlock} onSaveSlot={saveSlot} />
+      <ScheduleImageImport onAnalyze={analyzeScheduleImage} onApply={applyImportedSchedule} />
       <ClassContentManager
         schedule={schedule}
         definitions={definitions}
