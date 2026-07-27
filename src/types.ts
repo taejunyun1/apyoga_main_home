@@ -30,3 +30,17 @@ export interface SpaceBookingInput {
   website: "";
   status: "pending";
 }
+
+export interface ClassScheduleItem {
+  id: string;
+  startTime: string | null;
+  title: string;
+  displayOrder: number;
+}
+
+export interface ClassDefinition {
+  id: string;
+  name: string;
+  summary: string;
+  displayOrder: number;
+}

@@ -11,6 +11,8 @@ import {
 import { sendEmail } from "./email";
 import type { Env } from "./env";
 import { handleAdminSpaceRequest } from "./routes/admin-space";
+import { getPublicClassContent } from "./class-content";
+import { handleAdminClassesRequest } from "./routes/admin-classes";
 import {
   SpaceBookingConflictError,
   SpaceBookingPastDateError,
@@ -64,8 +66,9 @@ async function handleAdminAuthRequest(request: Request, env: Env): Promise<Respo
   if (request.method === "GET" && url.pathname === "/api/admin/session") {
     return json({ authenticated: await hasActiveAdminSession(env.DB, sessionId) });
   }
-  if (!url.pathname.startsWith("/api/admin/space/")) return undefined;
+  if (!url.pathname.startsWith("/api/admin/space/") && !url.pathname.startsWith("/api/admin/classes/")) return undefined;
   if (!await hasActiveAdminSession(env.DB, sessionId)) return json({ error: "Unauthorized" }, 401);
+  if (url.pathname.startsWith("/api/admin/classes/")) return handleAdminClassesRequest(request, env);
   return handleAdminSpaceRequest(request, env);
 }
 
@@ -87,6 +90,8 @@ export async function handleApiRequest(request: Request, environment: ApiEnviron
   if (!url.pathname.startsWith("/api/")) return undefined;
   const db = databaseFrom(environment);
   const env = adminEnvironment(environment);
+
+  if (request.method === "GET" && url.pathname === "/api/classes/content") return json(await getPublicClassContent(db));
 
   if (env) {
     const adminResponse = await handleAdminAuthRequest(request, env);
