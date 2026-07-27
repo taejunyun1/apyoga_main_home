@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { classDetails, studioPlaceholder } from "../content/siteContent";
+import { studioPlaceholder } from "../content/siteContent";
+import type { PublicClassContent } from "../features/classes/public-class-content";
 
 type ClassAccordionProps = {
   onClassNotice: () => void;
+  content: PublicClassContent;
 };
 
-export function ClassAccordion({ onClassNotice }: ClassAccordionProps) {
+export function ClassAccordion({ content, onClassNotice }: ClassAccordionProps) {
   const [activeClass, setActiveClass] = useState(0);
 
   return (
@@ -14,7 +16,7 @@ export function ClassAccordion({ onClassNotice }: ClassAccordionProps) {
         <p className="section-index">03 / CLASSES</p>
         <h2 id="classes-title">Move with attention.</h2>
         <div className="class-accordion">
-          {classDetails.map((classDetail, index) => {
+          {content.definitions.map((classDetail, index) => {
             const isActive = activeClass === index;
             return (
               <article className="class-accordion__item" key={classDetail.name}>

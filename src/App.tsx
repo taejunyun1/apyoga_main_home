@@ -10,6 +10,7 @@ import { StudioSection } from "./components/StudioSection";
 import { RentalPage } from "./features/public/RentalPage";
 import { AdminLoginPage } from "./features/admin/AdminLoginPage";
 import { AdminRentalDashboard } from "./features/admin/AdminRentalDashboard";
+import { usePublicClassContent } from "./features/classes/public-class-content";
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -17,6 +18,8 @@ function App() {
   const [adminAuthenticated, setAdminAuthenticated] = useState(false);
   const [adminChecked, setAdminChecked] = useState(false);
   const isAdminPath = window.location.pathname === "/admin";
+  const isPublicLanding = !isAdminPath && window.location.pathname !== "/reservation/rental";
+  const classContent = usePublicClassContent(isPublicLanding);
 
   useEffect(() => {
     if (!isAdminPath || adminChecked) return;
@@ -50,10 +53,10 @@ function App() {
         <SiteHeader onOpenMenu={() => setMenuOpen(true)} onClassNotice={announceClassNotice} />
         <div className="hero-schedule-shell">
           <HeroSection />
-          <ScrollScheduleOverlay />
+          <ScrollScheduleOverlay content={classContent} />
         </div>
         <StudioSection />
-        <ClassAccordion onClassNotice={announceClassNotice} />
+        <ClassAccordion content={classContent} onClassNotice={announceClassNotice} />
         <RentalSection />
         <Footer />
       </div>
