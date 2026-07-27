@@ -1,6 +1,6 @@
 import { hasActiveAdminSession, parseAdminCookie } from "../admin-auth";
 import type { Env } from "../env";
-import { analyzeScheduleImage } from "../schedule-image-import";
+import { analyzeScheduleImage, type ScheduleImportItem } from "../schedule-image-import";
 
 function json(body: unknown, status = 200): Response { return Response.json(body, { status }); }
 function record(value: unknown): Record<string, unknown> { return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {}; }
@@ -19,6 +19,24 @@ function optionalBoolean(input: Record<string, unknown>, key: string): boolean |
 function optionalTime(input: Record<string, unknown>): string | null | undefined | false {
   if (!("startTime" in input)) return undefined;
   return input.startTime === null || (typeof input.startTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(input.startTime)) ? input.startTime as string | null : false;
+}
+function importedScheduleItems(value: unknown): ScheduleImportItem[] | null {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 50) return null;
+  const items: ScheduleImportItem[] = [];
+  for (const valueItem of value) {
+    const item = record(valueItem);
+    if (!Number.isInteger(item.weekday) || (item.weekday as number) < 0 || (item.weekday as number) > 6
+      || typeof item.startTime !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(item.startTime)
+      || typeof item.title !== "string" || item.title.trim().length < 1 || item.title.length > 120
+      || !Number.isInteger(item.displayOrder)) return null;
+    items.push({
+      weekday: item.weekday as number,
+      startTime: item.startTime,
+      title: item.title.trim(),
+      displayOrder: item.displayOrder as number,
+    });
+  }
+  return items;
 }
 function auditStatement(db: D1Database, action: string, entityType: string, id: string, details: Record<string, unknown>): D1PreparedStatement {
   return db.prepare("INSERT INTO audit_logs (id, actor_type, action, entity_type, entity_id, details_json) VALUES (?, 'admin', ?, ?, ?, ?)")
@@ -123,6 +141,22 @@ export async function handleAdminClassesRequest(request: Request, env: Env): Pro
     if (images.length === 0 || !(images[0] instanceof File)) return json({ error: "시간표 이미지를 선택해 주세요." }, 400);
     if (images.length !== 1) return json({ error: "시간표 이미지는 한 장만 선택해 주세요." }, 400);
     return json({ items: await analyzeScheduleImage(images[0], env.OPENAI_API_KEY) });
+  }
+  if (request.method === "PUT" && path === "/api/admin/classes/schedule") {
+    const input = record(await request.json().catch(() => null));
+    const items = importedScheduleItems(input.items);
+    if (!items) return json({ error: "Invalid class schedule import" }, 400);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM class_schedule_items"),
+      ...items.map((item) => env.DB.prepare(
+        "INSERT INTO class_schedule_items (id, weekday, start_time, title, display_order, is_active) VALUES (?, ?, ?, ?, ?, 1)",
+      ).bind(crypto.randomUUID(), item.weekday, item.startTime, item.title, item.displayOrder)),
+      auditStatement(env.DB, "class_schedule_bulk_replaced", "class_schedule", "weekly-schedule", {
+        itemCount: items.length,
+        source: "image_import",
+      }),
+    ]);
+    return json({ itemCount: items.length });
   }
   if (path === "/api/admin/classes/schedule") return collection(request, env, "schedule");
   if (path === "/api/admin/classes/definitions") return collection(request, env, "definitions");
