@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SpaceTimeSlot } from "../../types";
+import {
+  ClassContentManager,
+  type AdminClassDefinition,
+  type AdminClassScheduleItem,
+} from "./ClassContentManager";
 import { RentalBookingList, type AdminBooking } from "./RentalBookingList";
 import { RentalCalendar, type AdminBlockedSlot } from "./RentalCalendar";
 
@@ -23,6 +28,8 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
   const [blocks, setBlocks] = useState<AdminBlockedSlot[]>([]);
   const [slots, setSlots] = useState<SpaceTimeSlot[]>([]);
+  const [schedule, setSchedule] = useState<AdminClassScheduleItem[]>([]);
+  const [definitions, setDefinitions] = useState<AdminClassDefinition[]>([]);
   const [workingId, setWorkingId] = useState<string>();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
@@ -31,10 +38,12 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
     setLoading(true);
     setError(undefined);
     try {
-      const [bookingData, blockData, slotData] = await Promise.all([
+      const [bookingData, blockData, slotData, scheduleData, definitionData] = await Promise.all([
         request<{ bookings: AdminBooking[] }>("/api/admin/space/bookings"),
         request<{ blockedSlots: AdminBlockedSlot[] }>("/api/admin/space/blocked-slots"),
         request<{ slots: Array<SpaceTimeSlot & { start_time?: string; end_time?: string; is_active?: number; display_order?: number }> }>("/api/admin/space/time-slots"),
+        request<{ schedule: Array<{ id: string; weekday: number; start_time: string | null; title: string; display_order: number; is_active: number }> }>("/api/admin/classes/schedule"),
+        request<{ definitions: Array<{ id: string; name: string; summary: string; display_order: number; is_active: number }> }>("/api/admin/classes/definitions"),
       ]);
       setBookings(bookingData.bookings ?? []);
       setBlocks(blockData.blockedSlots ?? []);
@@ -44,6 +53,21 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
         endTime: slot.endTime ?? slot.end_time ?? "",
         isActive: slot.isActive ?? Boolean(slot.is_active),
         displayOrder: slot.displayOrder ?? slot.display_order ?? 0,
+      })));
+      setSchedule((scheduleData.schedule ?? []).map((item) => ({
+        id: item.id,
+        weekday: item.weekday,
+        startTime: item.start_time,
+        title: item.title,
+        displayOrder: item.display_order,
+        isActive: Boolean(item.is_active),
+      })));
+      setDefinitions((definitionData.definitions ?? []).map((definition) => ({
+        id: definition.id,
+        name: definition.name,
+        summary: definition.summary,
+        displayOrder: definition.display_order,
+        isActive: Boolean(definition.is_active),
       })));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "관리자 데이터를 불러오지 못했습니다.");
@@ -85,6 +109,10 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
       await reload();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "시간대를 저장하지 못했습니다."); }
   }
+  async function mutateClassContent(url: string, method: "POST" | "PATCH" | "DELETE", body: unknown) {
+    await request(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    await reload();
+  }
   async function logout() { await request("/api/admin/logout", { method: "POST" }); onLogout(); }
 
   return <main className="admin-dashboard">
@@ -97,6 +125,16 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
     {loading ? <p className="admin-loading">운영 데이터를 불러오고 있습니다.</p> : <>
       <RentalBookingList bookings={bookings} workingId={workingId} onAction={(bookingId, actionName) => void action(bookingId, actionName)} />
       <RentalCalendar bookings={bookings} blocks={blocks} slots={slots} onBlock={addBlock} onDeleteBlock={deleteBlock} onSaveSlot={saveSlot} />
+      <ClassContentManager
+        schedule={schedule}
+        definitions={definitions}
+        onAddSchedule={(item) => mutateClassContent("/api/admin/classes/schedule", "POST", item)}
+        onSaveSchedule={(item) => mutateClassContent("/api/admin/classes/schedule", "PATCH", item)}
+        onDeleteSchedule={(id) => mutateClassContent("/api/admin/classes/schedule", "DELETE", { id })}
+        onAddDefinition={(definition) => mutateClassContent("/api/admin/classes/definitions", "POST", definition)}
+        onSaveDefinition={(definition) => mutateClassContent("/api/admin/classes/definitions", "PATCH", definition)}
+        onDeleteDefinition={(id) => mutateClassContent("/api/admin/classes/definitions", "DELETE", { id })}
+      />
     </>}
   </main>;
 }
