@@ -6,6 +6,7 @@ export interface ScheduleImportItem {
 }
 
 export const SCHEDULE_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const SCHEDULE_IMAGE_MAX_ITEMS = 50;
 
 const acceptedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const validTime = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -17,12 +18,18 @@ const scheduleImportSchema = {
   properties: {
     items: {
       type: "array",
+      maxItems: SCHEDULE_IMAGE_MAX_ITEMS,
       items: {
         type: "object",
         additionalProperties: false,
         required: ["weekday", "startTime", "title", "displayOrder"],
         properties: {
-          weekday: { type: "integer", minimum: 0, maximum: 6 },
+          weekday: {
+            type: "integer",
+            minimum: 0,
+            maximum: 6,
+            description: "Repository weekday mapping: 0=Monday through 6=Sunday.",
+          },
           startTime: { type: "string", pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" },
           title: { type: "string", minLength: 1, maxLength: 120 },
           displayOrder: { type: "integer" },
@@ -117,7 +124,7 @@ export async function analyzeScheduleImage(
             text: [
               "이미지에서 요가 시간표 항목을 읽으세요.",
               "읽을 수 없거나 모호한 항목은 생략하고 값을 추측하거나 만들어 내지 마세요.",
-              "weekday는 0(일요일)부터 6(토요일), startTime은 HH:MM, title은 1~120자, displayOrder는 정수로만 반환하세요.",
+              "weekday는 0(월요일)부터 6(일요일), startTime은 HH:MM, title은 1~120자, displayOrder는 정수로만 반환하세요.",
             ].join(" "),
           },
           {
@@ -149,6 +156,9 @@ export async function analyzeScheduleImage(
   }
   if (!isRecord(parsed) || !Array.isArray(parsed.items)) {
     throw new Error("AI 분석 결과가 올바르지 않습니다.");
+  }
+  if (parsed.items.length > SCHEDULE_IMAGE_MAX_ITEMS) {
+    throw new Error("시간표는 최대 50개 항목만 적용할 수 있습니다.");
   }
   return parsed.items.map(validateItem);
 }

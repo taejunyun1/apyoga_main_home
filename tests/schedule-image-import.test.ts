@@ -89,6 +89,12 @@ describe("schedule image analysis", () => {
       type: "json_schema",
       strict: true,
     });
+    expect(body.input[0].content[0].text).toContain(
+      "weekday는 0(월요일)부터 6(일요일)",
+    );
+    expect(body.text.format.schema.properties.items.items.properties.weekday.description)
+      .toBe("Repository weekday mapping: 0=Monday through 6=Sunday.");
+    expect(body.text.format.schema.properties.items.maxItems).toBe(50);
   });
 
   it("returns validated items from the OpenAI JSON response", async () => {
@@ -106,6 +112,20 @@ describe("schedule image analysis", () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(openAiResponse(items));
 
     await expect(analyzeScheduleImage(pngFile(), "key", fetcher)).rejects.toThrow("분석 결과");
+  });
+
+  it("rejects more than 50 AI output items", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(openAiResponse(
+      Array.from({ length: 51 }, (_, displayOrder) => ({
+        weekday: 0,
+        startTime: "06:10",
+        title: "요가",
+        displayOrder,
+      })),
+    ));
+
+    await expect(analyzeScheduleImage(pngFile(), "key", fetcher))
+      .rejects.toThrow("시간표는 최대 50개 항목만 적용할 수 있습니다.");
   });
 
   it("rejects incomplete or malformed OpenAI output", async () => {

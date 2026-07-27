@@ -22,8 +22,19 @@ type ScheduleImageImportProps = {
   onApply: (items: ScheduleImportItem[]) => Promise<void>;
 };
 
+export const SCHEDULE_IMAGE_IMPORT_MAX_ITEMS = 50;
+
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 const validTime = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function canApplyScheduleImportDraft(items: ScheduleImportItem[]): {
+  canApply: boolean;
+  error?: string;
+} {
+  return items.length > SCHEDULE_IMAGE_IMPORT_MAX_ITEMS
+    ? { canApply: false, error: "시간표는 최대 50개 항목만 적용할 수 있습니다." }
+    : { canApply: true };
+}
 
 function errorMessage(reason: unknown): string {
   return reason instanceof Error ? reason.message : "시간표 이미지를 처리하지 못했습니다.";
@@ -77,6 +88,11 @@ export function ScheduleImageImport({ onAnalyze, onApply }: ScheduleImageImportP
   }
 
   async function applyAll() {
+    const applyEligibility = canApplyScheduleImportDraft(drafts);
+    if (!applyEligibility.canApply) {
+      setError(applyEligibility.error);
+      return;
+    }
     if (!window.confirm("저장된 전체 시간표가 현재 초안으로 교체됩니다. 계속 적용할까요?")) return;
     setApplying(true);
     setError(undefined);
@@ -100,6 +116,8 @@ export function ScheduleImageImport({ onAnalyze, onApply }: ScheduleImageImportP
     && item.title.trim().length > 0
     && item.title.length <= 120
     && Number.isInteger(item.displayOrder));
+  const applyEligibility = canApplyScheduleImportDraft(drafts);
+  const displayedError = error ?? applyEligibility.error;
   const working = analyzing || applying;
 
   return <section className="schedule-image-import" aria-labelledby="schedule-image-import-title">
@@ -128,7 +146,7 @@ export function ScheduleImageImport({ onAnalyze, onApply }: ScheduleImageImportP
       </button>
       {file && <span>{file.name}</span>}
     </form>
-    {error && <p className="schedule-image-import__error" role="alert">{error}</p>}
+    {displayedError && <p className="schedule-image-import__error" role="alert">{displayedError}</p>}
     {hasAnalyzed && <div className="schedule-image-import__drafts">
       <div className="schedule-image-import__draft-heading">
         <h3>인식 결과</h3>
@@ -181,7 +199,7 @@ export function ScheduleImageImport({ onAnalyze, onApply }: ScheduleImageImportP
       <div className="schedule-image-import__footer">
         <button type="button" disabled={working || drafts.length >= 50} onClick={addDraft}>항목 추가</button>
         <p>적용하면 현재 저장된 전체 시간표가 이 초안으로 교체됩니다.</p>
-        <button type="button" disabled={working || !draftIsValid} onClick={() => void applyAll()}>
+        <button type="button" disabled={working || !draftIsValid || !applyEligibility.canApply} onClick={() => void applyAll()}>
           {applying ? "적용 중…" : "전체 시간표로 적용"}
         </button>
       </div>
