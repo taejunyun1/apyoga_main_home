@@ -91,7 +91,7 @@ describe("schedule image analysis", () => {
     expect(url).toBe("https://api.openai.com/v1/responses");
     expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer env-secret");
     const body = JSON.parse(String(init?.body));
-    expect(body.model).toBe("gpt-5.6-sol");
+    expect(body.model).toBe("gpt-5.6");
     expect(body.store).toBe(false);
     expect(body.input[0].content[1]).toMatchObject({
       type: "input_image",

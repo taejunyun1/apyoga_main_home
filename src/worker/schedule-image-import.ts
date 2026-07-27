@@ -147,7 +147,7 @@ export async function analyzeScheduleImage(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "gpt-5.6-sol",
+      model: "gpt-5.6",
       store: false,
       input: [{
         role: "user",
