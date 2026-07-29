@@ -1,0 +1,133 @@
+.admin-login { display: grid; min-height: 100svh; padding: 1.45rem clamp(1.25rem, 6vw, 8rem); background: #f3f2ee; align-content: space-between; }
+.admin-login__brand, .admin-dashboard__header a { color: inherit; font-family: var(--font-display); font-size: .82rem; font-weight: 500; letter-spacing: .09em; text-decoration: none; }
+.admin-login__form { display: grid; width: min(100%, 31rem); gap: 1.25rem; margin: auto 0; }
+.admin-login__form h1, .admin-dashboard h1, .admin-section-heading h2 { margin: 0; font-family: var(--font-display); font-weight: 400; letter-spacing: -.06em; line-height: .87; }
+.admin-login__form h1 { margin-bottom: 3rem; font-size: clamp(3.6rem, 7vw, 6.5rem); }
+.admin-login__form label, .admin-calendar__controls label { display: grid; gap: .55rem; font-size: .72rem; }
+.admin-login__form input, .admin-calendar__controls input, .admin-calendar__controls select, .admin-slot-editor input { border: 0; border-bottom: 1px solid #171717; border-radius: 0; padding: .58rem 0; background: transparent; color: inherit; font: inherit; outline: 0; }
+.admin-primary-button { display: flex; justify-content: space-between; width: 100%; border: 0; padding: 1rem; background: #7c8872; color: #faf9f6; font-family: var(--font-display); font-size: .75rem; letter-spacing: .035em; text-align: left; }
+.admin-primary-button:disabled { cursor: wait; opacity: .7; }
+.admin-dashboard { min-height: 100svh; background: #faf9f6; }
+.admin-dashboard__header { display: flex; justify-content: space-between; gap: 1rem; padding: 1.45rem clamp(1.25rem, 3.4vw, 4.5rem); border-bottom: 1px solid #171717; font-family: var(--font-display); font-size: .64rem; letter-spacing: .05em; }
+.admin-dashboard__header div { display: flex; gap: 1.5rem; align-items: center; }
+.admin-dashboard__save-time { color: #667060; font-size: .59rem; font-style: normal; letter-spacing: .03em; white-space: nowrap; }
+.admin-dashboard__header button, .admin-booking-row__actions button, .admin-block-list button, .admin-slot-editor button { border: 0; border-bottom: 1px solid #171717; padding: 0 0 .2rem; background: transparent; font: inherit; font-size: .65rem; }
+.admin-dashboard__header button:disabled, .admin-class-content button:disabled, .admin-slot-editor button:disabled { cursor: not-allowed; opacity: .38; }
+.admin-dashboard__intro { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; padding: clamp(3rem, 7vw, 8rem) clamp(1.25rem, 8vw, 11rem); border-bottom: 1px solid #171717; background: #f3f2ee; }
+.admin-dashboard__intro .rental-eyebrow { grid-column: 1 / -1; margin: 0 0 clamp(2rem, 6vw, 7rem); }
+.admin-dashboard h1 { font-size: clamp(4.4rem, 10vw, 10rem); }
+.admin-dashboard__intro > p:last-child { max-width: 23rem; margin: auto 0 0; font-size: .85rem; line-height: 1.7; }
+.admin-summary { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #171717; }
+.admin-summary div { min-height: 11rem; padding: 1.25rem clamp(1.25rem, 3.4vw, 4.5rem); border-right: 1px solid #171717; }
+.admin-summary div:last-child { border-right: 0; }
+.admin-summary span { display: block; font-family: var(--font-display); font-size: .64rem; letter-spacing: .04em; }
+.admin-summary strong { display: block; margin-top: 2.5rem; font-family: var(--font-display); font-size: clamp(3rem, 6vw, 6.2rem); font-weight: 400; letter-spacing: -.06em; line-height: .8; }
+.admin-booking-list, .admin-rental-guide, .admin-calendar, .admin-class-content { padding: clamp(3rem, 7vw, 8rem) clamp(1.25rem, 3.4vw, 4.5rem); border-bottom: 1px solid #171717; }
+.admin-rental-guide { background: #eef0e9; }.admin-rental-guide__intro { max-width: 30rem; margin: 0 0 2.2rem; font-size: .76rem; line-height: 1.6; }.admin-rental-guide__rows { border-top: 1px solid #171717; }.admin-rental-guide__row { display: grid; grid-template-columns: .7fr 2fr auto; gap: 1rem; align-items: center; border-bottom: 1px solid #171717; padding: .8rem 0; font-size: .7rem; }.admin-rental-guide__row textarea { min-height: 2.4rem; resize: vertical; border: 0; border-bottom: 1px solid #171717; border-radius: 0; padding: .5rem 0; background: transparent; color: inherit; font: inherit; line-height: 1.5; outline: 0; }.admin-rental-guide__public { display: flex; gap: .35rem; align-items: center; white-space: nowrap; }.admin-rental-guide__public input { margin: 0; accent-color: #7c8872; }.admin-rental-guide__footer { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin-top: 1rem; font-size: .66rem; }.admin-rental-guide__footer button { border: 0; border-bottom: 1px solid #171717; padding: 0 0 .2rem; background: transparent; font: inherit; font-size: .65rem; }.admin-rental-guide__footer button:disabled { cursor: not-allowed; opacity: .38; }.admin-rental-guide__error { margin: .9rem 0 0; color: #9c351e; font-size: .68rem; }
+.admin-section-heading { display: flex; justify-content: space-between; gap: 2rem; align-items: flex-end; margin-bottom: clamp(2rem, 5vw, 5rem); }
+.admin-section-heading .rental-eyebrow { margin: 0; }
+.admin-section-heading h2 { font-size: clamp(3rem, 6vw, 6rem); }
+.admin-booking-table { border-top: 1px solid #171717; }
+.admin-booking-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: .8rem; align-items: end; margin-bottom: 1.5rem; }.admin-booking-filters label { display: grid; gap: .35rem; font-size: .66rem; }.admin-booking-filters input, .admin-booking-filters select { min-width: 0; border: 0; border-bottom: 1px solid #171717; border-radius: 0; padding: .45rem 0; background: transparent; color: inherit; font: inherit; outline: 0; }.admin-booking-filters > div { display: flex; flex-wrap: wrap; gap: .65rem; }.admin-booking-filters button { border: 0; border-bottom: 1px solid #171717; padding: .45rem 0; background: transparent; color: inherit; font: inherit; font-size: .65rem; white-space: nowrap; }.admin-booking-filters button:disabled { cursor: not-allowed; opacity: .38; }.admin-booking-export-empty { margin: -1rem 0 1.2rem; color: #9c351e; font-size: .68rem; }
+.admin-booking-row { display: grid; grid-template-columns: 1.05fr 1fr 1.2fr .9fr auto; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid #171717; font-size: .75rem; line-height: 1.55; }
+.admin-booking-row strong, .admin-booking-row span { display: block; }
+.admin-booking-row strong { font-family: var(--font-display); font-size: .8rem; font-weight: 500; }
+.admin-booking-row__status small { display: block; margin-top: .4rem; color: #5c5c5a; }
+.admin-booking-row__actions { display: flex; flex-wrap: wrap; gap: .6rem; align-content: flex-start; }
+.admin-booking-detail { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr auto; gap: .8rem; border-top: 1px solid #171717; padding-top: .9rem; }.admin-booking-detail label { display: grid; gap: .35rem; font-size: .66rem; }.admin-booking-detail label small { color: #9c351e; }.admin-booking-detail textarea { min-height: 4.5rem; border: 0; border-bottom: 1px solid #171717; background: transparent; font: inherit; resize: vertical; }.admin-booking-detail button { align-self: end; border: 0; border-bottom: 1px solid #171717; padding: 0 0 .2rem; background: transparent; font: inherit; font-size: .65rem; white-space: nowrap; }
+.admin-status { width: fit-content; border-bottom: 1px solid #171717; font-family: var(--font-display); font-size: .62rem; letter-spacing: .04em; text-transform: uppercase; }
+.admin-status--pending { background: #ffd34e; }.admin-status--approved { color: #536149; }.admin-status--rejected, .admin-status--cancelled { color: #9c351e; }
+.admin-empty, .admin-loading { margin: 0; font-size: .8rem; line-height: 1.5; }.admin-loading { padding: 3rem clamp(1.25rem, 3.4vw, 4.5rem); }
+.admin-error { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: .9rem clamp(1.25rem, 3.4vw, 4.5rem); background: #ffd34e; color: #171717; font-size: .77rem; }.admin-error button { border: 0; background: transparent; text-decoration: underline; }
+.admin-save-notice { margin: 0; padding: .9rem clamp(1.25rem, 3.4vw, 4.5rem); border-bottom: 1px solid #171717; background: #eef0e9; color: #536149; font-size: .77rem; }
+.admin-calendar__body { display: grid; grid-template-columns: 1.2fr .8fr; border-top: 1px solid #171717; border-bottom: 1px solid #171717; }
+.admin-calendar__month { border-right: 1px solid #171717; }
+.admin-calendar__nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #171717; font-family: var(--font-display); }
+.admin-calendar__nav p { margin: 0; font-size: .95rem; }.admin-calendar__nav button { width: 2rem; height: 2rem; border: 1px solid #171717; border-radius: 0; background: transparent; }
+.admin-calendar__grid { display: grid; grid-template-columns: repeat(7, 1fr); }.admin-calendar__grid > span { padding: .7rem .2rem; border-right: 1px solid rgba(23,23,23,.2); border-bottom: 1px solid rgba(23,23,23,.2); text-align: center; font-family: var(--font-display); font-size: .59rem; }.admin-calendar__grid button { position: relative; aspect-ratio: 1; border: 0; border-right: 1px solid rgba(23,23,23,.2); border-bottom: 1px solid rgba(23,23,23,.2); background: transparent; font-family: var(--font-display); }.admin-calendar__grid button.is-selected { background: #ffd34e; }.admin-calendar__grid i { position: absolute; right: .28rem; bottom: .28rem; width: .28rem; height: .28rem; border-radius: 50%; background: #7c8872; }
+.admin-calendar__controls { display: grid; align-content: start; gap: 1.2rem; padding: 1.35rem; }.admin-calendar__selected { margin: 0 0 1.2rem; font-family: var(--font-display); font-size: 1.6rem; letter-spacing: -.04em; }
+.admin-block-list { display: grid; gap: .7rem; margin-top: 1rem; border-top: 1px solid #171717; padding-top: 1rem; font-size: .7rem; }.admin-block-list p { margin: 0; }.admin-block-list div { display: flex; justify-content: space-between; gap: 1rem; }
+.admin-slot-editor { margin-top: clamp(3rem, 6vw, 7rem); }.admin-slot-editor__heading, .admin-class-content__group-heading > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }.admin-slot-editor__heading .rental-eyebrow { margin: 0; }.admin-slot-editor__heading span, .admin-class-content__group-heading span { font-size: .62rem; letter-spacing: .04em; }.admin-slot-editor__heading button, .admin-class-content__group-heading button, .admin-class-content__add { border: 0; border-bottom: 1px solid #171717; padding: 0 0 .2rem; background: transparent; color: inherit; font: inherit; font-size: .65rem; white-space: nowrap; }.admin-slot-editor__row { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: .8rem; align-items: center; border-top: 1px solid #171717; padding: .7rem 0; font-size: .7rem; }.admin-slot-editor__row:last-child { border-bottom: 1px solid #171717; }.admin-slot-editor__row input { min-width: 0; }.admin-slot-editor__row label { display: flex; gap: .3rem; align-items: center; white-space: nowrap; }
+.admin-class-content { background: #eef0e9; }
+.admin-class-content__group-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: clamp(3.5rem, 7vw, 7rem); margin-bottom: 1rem; font-family: var(--font-display); }
+.admin-class-content__group-heading h3 { margin: 0; font-size: 1.35rem; font-weight: 400; letter-spacing: -.035em; }
+.admin-class-content__group-heading span { font-size: .62rem; letter-spacing: .04em; }
+.admin-class-content__rows { border-bottom: 1px solid #171717; }
+.admin-class-content__add { display: block; margin: 1rem 0; }
+.admin-class-content__rows > .admin-empty { padding: 1.25rem 0; border-top: 1px solid #171717; }
+.admin-class-content__form { border-top: 1px solid #171717; }
+.admin-class-content__form > fieldset { display: grid; gap: .8rem; align-items: end; margin: 0; border: 0; padding: .8rem 0; font-size: .68rem; }
+.admin-class-content__form--schedule > fieldset { grid-template-columns: .65fr .8fr 1.7fr .55fr auto auto; }
+.admin-class-content__form--definition > fieldset { grid-template-columns: 1fr 2.2fr .55fr auto auto; }
+.admin-class-content__form label { display: grid; min-width: 0; gap: .35rem; }
+.admin-class-content__form input:not([type="checkbox"]), .admin-class-content__form select { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid #171717; border-radius: 0; padding: .5rem 0; background: transparent; color: inherit; font: inherit; outline: 0; }
+.admin-class-content__form fieldset > button, .admin-class-content__actions button { border: 0; border-bottom: 1px solid #171717; padding: 0 0 .2rem; background: transparent; color: inherit; font: inherit; white-space: nowrap; }
+.admin-class-content__check { display: flex !important; align-items: center; gap: .35rem !important; min-height: 2rem; white-space: nowrap; }
+.admin-class-content__check input { margin: 0; accent-color: #7c8872; }
+.admin-class-content__actions { display: flex; min-height: 2rem; align-items: center; gap: .7rem; }
+.admin-class-content__form fieldset:disabled { opacity: .55; }
+.admin-class-content__form fieldset:disabled button { cursor: wait; }
+.admin-class-content__error { margin: -.25rem 0 .8rem; color: #9c351e; font-size: .68rem; line-height: 1.4; }
+@media (max-width: 760px) {
+  .admin-login { padding: 1.2rem 1.25rem; }
+  .admin-login__form { width: 100%; }
+  .admin-login__form h1 { margin-bottom: 2.2rem; font-size: clamp(3.7rem, 18vw, 5.8rem); }
+  .admin-dashboard__header { padding: 1.2rem 1.25rem; }
+  .admin-dashboard__header div { flex-wrap: wrap; justify-content: flex-end; gap: .55rem .8rem; }
+  .admin-dashboard__header span { display: none; }
+  .admin-dashboard__save-time { font-size: .54rem; }
+  .admin-dashboard__intro { display: block; padding: 3rem 1.25rem; }
+  .admin-dashboard__intro .rental-eyebrow { margin-bottom: 4.5rem; }
+  .admin-dashboard h1 { font-size: clamp(4rem, 19vw, 6.8rem); }
+  .admin-dashboard__intro > p:last-child { margin-top: 2.5rem; }
+  .admin-summary { display: block; }
+  .admin-summary div { display: flex; min-height: 0; align-items: baseline; justify-content: space-between; padding: 1rem 1.25rem; border-right: 0; border-bottom: 1px solid #171717; }
+  .admin-summary div:last-child { border-bottom: 0; }
+  .admin-summary strong { margin-top: 0; font-size: 3rem; }
+  .admin-booking-list, .admin-rental-guide, .admin-calendar, .admin-class-content { padding: 3.5rem 1.25rem; }
+  .admin-rental-guide__row { grid-template-columns: 1fr; gap: .45rem; }.admin-rental-guide__public { justify-self: start; }.admin-rental-guide__footer { align-items: flex-start; flex-direction: column; }
+  .admin-section-heading { display: block; }
+  .admin-section-heading h2 { margin-top: 1rem; font-size: clamp(3.4rem, 15vw, 5rem); }
+  .admin-booking-row { display: block; padding: 1.2rem 0; }
+  .admin-booking-filters { grid-template-columns: 1fr 1fr; }.admin-booking-filters label:first-child { grid-column: 1 / -1; }.admin-booking-filters > div { grid-column: 1 / -1; }
+  .admin-booking-row > div { margin-top: .6rem; }
+  .admin-booking-row > div:first-child { margin-top: 0; }
+  .admin-booking-detail { display: grid; grid-template-columns: 1fr; }.admin-booking-detail button { justify-self: start; }
+  .admin-booking-row__actions { margin-top: 1rem !important; }
+  .admin-calendar__body { display: block; }
+  .admin-calendar__month { border-right: 0; border-bottom: 1px solid #171717; }
+  .admin-calendar__controls { padding: 1.25rem 0; }
+  .admin-slot-editor__row { grid-template-columns: 1fr 1fr; }
+  .admin-slot-editor__row input:first-child { grid-column: 1 / -1; }
+  .admin-slot-editor__heading, .admin-class-content__group-heading { align-items: flex-start; }
+  .admin-slot-editor__heading > div, .admin-class-content__group-heading > div { display: grid; justify-items: end; gap: .55rem; }
+  .admin-class-content__form--schedule > fieldset, .admin-class-content__form--definition > fieldset { grid-template-columns: 1fr 1fr; }
+  .admin-class-content__form--schedule label:nth-child(3), .admin-class-content__form--definition label:nth-child(2) { grid-column: 1 / -1; } }
+
+.schedule-image-import { padding: 5rem clamp(1.25rem, 4vw, 4rem); border-bottom: 1px solid #171717; }
+.schedule-image-import__intro { max-width: 42rem; margin: 1.5rem 0 2.5rem; font-size: .78rem; line-height: 1.6; }
+.schedule-image-import__analyze { display: flex; align-items: end; gap: 1rem; border-top: 1px solid #171717; border-bottom: 1px solid #171717; padding: 1rem 0; font-size: .68rem; }
+.schedule-image-import__analyze label { display: grid; flex: 1; gap: .45rem; }
+.schedule-image-import__analyze input { width: 100%; font: inherit; }
+.schedule-image-import__analyze button, .schedule-image-import__row button, .schedule-image-import__footer button { border: 0; border-bottom: 1px solid #171717; padding: 0 0 .2rem; background: transparent; color: inherit; font: inherit; white-space: nowrap; }
+.schedule-image-import button:disabled { opacity: .45; }
+.schedule-image-import__analyze > span { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-image-import__error { margin: 1rem 0 0; color: #9c351e; font-size: .68rem; line-height: 1.4; }
+.schedule-image-import__drafts { margin-top: 3rem; }
+.schedule-image-import__draft-heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .8rem; }
+.schedule-image-import__draft-heading h3 { margin: 0; font-size: 1.35rem; font-weight: 400; letter-spacing: -.035em; }
+.schedule-image-import__draft-heading span { font-size: .62rem; }
+.schedule-image-import__rows { border-bottom: 1px solid #171717; }
+.schedule-image-import__row { display: grid; grid-template-columns: .65fr .8fr 1.7fr .55fr auto; gap: .8rem; align-items: end; border-top: 1px solid #171717; padding: .8rem 0; font-size: .68rem; }
+.schedule-image-import__row label { display: grid; min-width: 0; gap: .35rem; }
+.schedule-image-import__row input, .schedule-image-import__row select { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid #171717; border-radius: 0; padding: .5rem 0; background: transparent; color: inherit; font: inherit; outline: 0; }
+.schedule-image-import__footer { display: flex; align-items: center; gap: 1.2rem; padding-top: 1rem; font-size: .68rem; }
+.schedule-image-import__footer p { flex: 1; margin: 0; text-align: right; }
+@media (max-width: 760px) {
+  .schedule-image-import { padding: 3.5rem 1.25rem; }
+  .schedule-image-import__analyze { align-items: stretch; flex-direction: column; }
+  .schedule-image-import__analyze > span { max-width: 100%; }
+  .schedule-image-import__row { grid-template-columns: 1fr 1fr; }
+  .schedule-image-import__row label:nth-child(3) { grid-column: 1 / -1; }
+  .schedule-image-import__footer { align-items: stretch; flex-direction: column; }
+  .schedule-image-import__footer p { text-align: left; } }
