@@ -39,7 +39,7 @@ it("uses supplied photography instead of the placeholder on the landing page", (
 });
 
 it("keeps the schedule dialog animated while respecting reduced motion", () => {
-  const css = readFileSync("src/styles.css", "utf8");
+  const css = readFileSync("src/styles/landing.css", "utf8");
 
   expect(css).toContain(".schedule-dialog-backdrop");
   expect(css).toContain(".schedule-dialog");
@@ -47,20 +47,20 @@ it("keeps the schedule dialog animated while respecting reduced motion", () => {
 });
 
 it("uses the landing schedule gradient in the full-schedule dialog", () => {
-  const css = readFileSync("src/styles.css", "utf8");
+  const css = readFileSync("src/styles/landing.css", "utf8");
 
-  expect(css).toContain(".schedule-dialog { min-height: calc(100svh - clamp(1.4rem, 3vw, 3rem)); background: #ffd34e; background-image: linear-gradient(118deg, #ffd34e 0%, #ffe596 48%, #ffd34e 100%);");
+  expect(css).toContain(".schedule-dialog { min-height: calc(100svh - clamp(1.4rem, 3vw, 3rem)); background: var(--color-sunflower); background-image: linear-gradient(118deg, var(--color-sunflower) 0%, var(--color-sunflower-soft) 48%, var(--color-sunflower) 100%);");
 });
 
 it("does not reserve viewport-height space below the footer on mobile", () => {
-  const css = readFileSync("src/styles.css", "utf8");
+  const css = readFileSync("src/styles/landing.css", "utf8");
   const mobileStyles = css.slice(css.indexOf("@media (max-width: 760px)"));
 
   expect(mobileStyles).toContain(".site-footer { min-height: auto;");
 });
 
 it("keeps the mobile footer statement compact", () => {
-  const css = readFileSync("src/styles.css", "utf8");
+  const css = readFileSync("src/styles/landing.css", "utf8");
   const mobileStyles = css.slice(css.indexOf("@media (max-width: 760px)"));
 
   expect(mobileStyles).toContain(".site-footer__statement { margin: 4.5rem 0 5rem;");
@@ -69,12 +69,12 @@ it("keeps the mobile footer statement compact", () => {
 it("prevents end-of-page overscroll from exposing a blank canvas", () => {
   const css = readFileSync("src/styles.css", "utf8");
 
-  expect(css).toContain("html { scroll-behavior: smooth; overscroll-behavior-y: none; background: #7c8872; }");
+  expect(css).toContain("html { scroll-behavior: smooth; overscroll-behavior-y: none; background: var(--color-sage); }");
 });
 
 it("offers mobile-native PNG saving from the full-schedule dialog", () => {
   const component = readFileSync("src/components/ScheduleOverlay.tsx", "utf8");
-  const css = readFileSync("src/styles.css", "utf8");
+  const css = readFileSync("src/styles/landing.css", "utf8");
 
   expect(component).toContain("이미지 저장");
   expect(component).toContain("toBlob");

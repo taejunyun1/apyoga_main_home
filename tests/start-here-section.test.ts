@@ -24,7 +24,7 @@ it("replaces the duplicate Classes section with Start Here before Rental", () =>
 
 it("moves the former Classes photo mosaic into the Studio section", () => {
   const studio = readFileSync("src/components/StudioSection.tsx", "utf8");
-  const css = readFileSync("src/styles.css", "utf8");
+  const css = readFileSync("src/styles/landing.css", "utf8");
 
   expect(studio).toContain("studio-section__images");
   expect(studio).toContain("landingImages.classes.map");
@@ -33,7 +33,7 @@ it("moves the former Classes photo mosaic into the Studio section", () => {
 });
 
 it("styles the Start Here cards and expandable preview without changing the schedule dialog", () => {
-  const css = readFileSync("src/styles.css", "utf8");
+  const css = readFileSync("src/styles/landing.css", "utf8");
 
   expect(css).toContain(".start-here__flow { display: grid; grid-template-columns: repeat(3, 1fr);");
   expect(css).toContain(".start-here__choose.is-open");
@@ -42,7 +42,7 @@ it("styles the Start Here cards and expandable preview without changing the sche
 });
 
 it("keeps the class preview collapsed until the visitor chooses the card", () => {
-  const css = readFileSync("src/styles.css", "utf8");
+  const css = readFileSync("src/styles/landing.css", "utf8");
 
   expect(css).toContain(".start-here__class-preview[hidden] { display: none; }");
 });
