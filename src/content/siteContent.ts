@@ -1,7 +1,19 @@
-export const landingSectionIds = ["schedule", "studio", "classes", "rental"] as const;
+export const landingSectionIds = ["schedule", "studio", "start-here", "rental"] as const;
 
 export const brandSplash = "/images/ap-yoga-splash.png";
 export const studioPlaceholder = "/images/ap-yoga-studio-placeholder.png";
+
+export const landingImages = {
+  hero: "/images/studio-main.jpg",
+  studio: "/images/_IMG0270.jpg",
+  classes: [
+    "/images/_IMG0268.jpg",
+    "/images/_IMG0276.jpg",
+    "/images/_IMG0283.jpg",
+    "/images/_IMG0259.jpg",
+  ],
+  rental: "/images/_IMG0183.jpg",
+} as const;
 
 type MenuItem = {
   label: string;
@@ -12,9 +24,9 @@ type MenuItem = {
 export const menuItems: readonly MenuItem[] = [
   { label: "Studio", href: "#studio" },
   { label: "Schedule", href: "#schedule" },
-  { label: "Classes", href: "#classes" },
+  { label: "Classes", href: "#start-here" },
   { label: "Space Rental", href: "/reservation/rental" },
-  { label: "Contact", href: "mailto:apyoga.app@gmail.com" },
+  { label: "Contact", href: "https://pf.kakao.com/_ExjfRs?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAcGRvZgJleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAacSiVlwUtUKiuAfOnAq2WY08er0_PgaA_OdE5Oa9ReKAujoYEU96efdiRg4kw_aem_CQ2z_47UYfrLtie2mkDDcQ", external: true },
   { label: "Instagram", href: "https://www.instagram.com/apyoga.studio/", external: true },
 ];
 
@@ -30,15 +42,15 @@ export const weeklySchedule = [
 
 export const classDetails = [
   {
-    name: "Hatha",
-    summary: "A steady, considered practice for finding alignment and ease.",
-  },
-  {
-    name: "Vinyasa",
-    summary: "Breath-led movement that builds warmth, presence, and flow.",
-  },
-  {
-    name: "Yin",
-    summary: "A slower practice with time to settle into stillness and release.",
-  },
+  name: "하타 Hatha",
+  summary: "몸의 정렬과 호흡을 통해 균형과 안정감을 만들어가는 기본 수련입니다.",
+},
+{
+  name: "이완 & 명상 Relaxation & Meditation",
+  summary: "호흡과 명상을 중심으로 몸과 마음의 긴장을 풀고 깊은 휴식을 경험합니다.",
+},
+{
+  name: "인 Yin",
+  summary: "오래 머무르는 자세를 통해 근막을 이완하고 몸의 감각을 천천히 회복합니다.",
+},
 ] as const;

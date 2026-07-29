@@ -44,3 +44,20 @@ export interface ClassDefinition {
   summary: string;
   displayOrder: number;
 }
+
+export type RentalGuide = Partial<Record<"capacity" | "availableHours" | "equipment" | "locationNote" | "policyNote" | "pricing", string>>;
+
+export type AdminRentalGuide = {
+  capacity: string;
+  capacityPublic: boolean;
+  availableHours: string;
+  availableHoursPublic: boolean;
+  equipment: string;
+  equipmentPublic: boolean;
+  locationNote: string;
+  locationNotePublic: boolean;
+  policyNote: string;
+  policyNotePublic: boolean;
+  pricing: string;
+  pricingPublic: boolean;
+};

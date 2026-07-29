@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /reservation/rental
+Disallow: /api/
+Sitemap: https://apyoga.co.kr/sitemap.xml

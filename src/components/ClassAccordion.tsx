@@ -1,20 +1,19 @@
 import { useState } from "react";
-import { studioPlaceholder } from "../content/siteContent";
+import { landingImages } from "../content/siteContent";
 import type { PublicClassContent } from "../features/classes/public-class-content";
 
 type ClassAccordionProps = {
-  onClassNotice: () => void;
   content: PublicClassContent;
 };
 
-export function ClassAccordion({ content, onClassNotice }: ClassAccordionProps) {
+export function ClassAccordion({ content }: ClassAccordionProps) {
   const [activeClass, setActiveClass] = useState(0);
 
   return (
     <section id="classes" className="classes-section" aria-labelledby="classes-title">
       <div className="classes-section__copy">
         <p className="section-index">03 / CLASSES</p>
-        <h2 id="classes-title">Move with attention.</h2>
+        <h2 id="classes-title">몸의<br/>감각을<br/>깨우는 시간</h2>
         <div className="class-accordion">
           {content.definitions.map((classDetail, index) => {
             const isActive = activeClass === index;
@@ -37,17 +36,21 @@ export function ClassAccordion({ content, onClassNotice }: ClassAccordionProps) 
             );
           })}
         </div>
-        <button type="button" className="text-link class-notice-link" onClick={onClassNotice}>
-          BOOK A CLASS <span aria-hidden="true">↗</span>
-        </button>
+<a
+  className="text-link class-notice-link"
+  href="https://pcmap.place.naver.com/place/1046628757/ticket?entry=bmp"
+  target="_blank"
+  rel="noreferrer"
+>
+  BOOK A CLASS <span aria-hidden="true">↗</span>
+</a>
       </div>
       <div className="classes-section__images">
-        <div className="classes-section__image classes-section__image--primary">
-          <img src={studioPlaceholder} alt="임시 A.P YOGA 스튜디오 이미지 — 수업 사진은 추후 교체 예정" />
-        </div>
-        <div className="classes-section__image classes-section__image--secondary">
-          <img src={studioPlaceholder} alt="임시 A.P YOGA 스튜디오 이미지 — 수업 사진은 추후 교체 예정" />
-        </div>
+        {landingImages.classes.map((image, index) => (
+          <figure className={`classes-section__image classes-section__image--${index + 1}`} key={image}>
+            <img src={image} alt={`A.P YOGA 스튜디오의 수련 공간 ${index + 1}`} loading="lazy" />
+          </figure>
+        ))}
       </div>
     </section>
   );

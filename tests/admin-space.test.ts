@@ -10,6 +10,8 @@ const env = {
   DB: undefined as unknown as D1Database,
 };
 
+let preparedQueries: string[] = [];
+
 function dbWith(options: {
   session?: boolean;
   booking?: Record<string, unknown>;
@@ -18,6 +20,7 @@ function dbWith(options: {
 } = {}): D1Database {
   return {
     prepare(query: string) {
+      preparedQueries.push(query);
       return {
         bind(...values: unknown[]) {
           return {
@@ -46,6 +49,35 @@ function dbWith(options: {
 }
 
 describe("admin space API", () => {
+  it("returns availability markers for every date in a requested month", async () => {
+    const response = await handleApiRequest(new Request("https://example.test/api/space/availability?month=2026-08"), { ...env, DB: dbWith() });
+
+    expect(response?.status).toBe(200);
+    await expect(response?.json()).resolves.toMatchObject({
+      month: "2026-08",
+      dates: expect.arrayContaining([{ date: "2026-08-01", status: "unavailable" }]),
+    });
+  });
+
+  it("lists bookings within the selected inclusive date range", async () => {
+    preparedQueries = [];
+    const response = await handleApiRequest(new Request("https://example.test/api/admin/space/bookings?status=pending&from=2026-08-01&to=2026-08-31", {
+      headers: { Cookie: "ap_space_admin=opaque" },
+    }), { ...env, DB: dbWith({ session: true }) });
+
+    expect(response?.status).toBe(200);
+    expect(preparedQueries.some((query) => query.includes("booking_date >= ?") && query.includes("booking_date <= ?"))).toBe(true);
+  });
+
+  it("rejects an unauthenticated rental guide update", async () => {
+    const response = await handleApiRequest(new Request("https://example.test/api/admin/space/guide", {
+      method: "PUT",
+      body: JSON.stringify({ capacity: "12명", capacityPublic: true }),
+    }), { ...env, DB: dbWith() });
+
+    expect(response?.status).toBe(401);
+  });
+
   it("rejects an admin business route without an active session", async () => {
     const response = await handleApiRequest(new Request("https://example.test/api/admin/space/bookings"), {
       ...env, DB: dbWith(),
@@ -76,6 +108,32 @@ describe("admin space API", () => {
 
       expect(response?.status).toBe(200);
       expect(await response?.json()).toMatchObject({ bookingId: "b1", status: "approved", email: { status: "failed" } });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("saves internal booking details without sending a customer email", async () => {
+    const originalFetch = globalThis.fetch;
+    let emailRequests = 0;
+    globalThis.fetch = async () => {
+      emailRequests += 1;
+      return new Response(null, { status: 204 });
+    };
+
+    try {
+      const response = await handleApiRequest(new Request("https://example.test/api/admin/space/bookings/b1", {
+        method: "PATCH",
+        headers: { Cookie: "ap_space_admin=opaque" },
+        body: JSON.stringify({ adminNote: "전화로 확인 예정", rejectionReason: "일정 조율 필요" }),
+      }), {
+        ...env,
+        DB: dbWith({ session: true, booking: { id: "b1", email: "guest@example.com", booking_date: "2026-08-10", status: "pending" } }),
+      });
+
+      expect(response?.status).toBe(200);
+      expect(await response?.json()).toEqual({ bookingId: "b1", status: "pending" });
+      expect(emailRequests).toBe(0);
     } finally {
       globalThis.fetch = originalFetch;
     }

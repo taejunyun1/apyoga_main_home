@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SpaceTimeSlot } from "../../types";
 import type { AdminBooking } from "./RentalBookingList";
+import type { AdminSaveRegistration, AdminSaveSection } from "./admin-save-registry";
+
+export const rentalCalendarSaveSection = "timeSlots" as const;
 
 export type AdminBlockedSlot = {
   id: string;
@@ -16,6 +19,8 @@ type RentalCalendarProps = {
   onBlock: (bookingDate: string, timeSlotId: string | null, reason: string) => Promise<void>;
   onDeleteBlock: (blockId: string) => Promise<void>;
   onSaveSlot: (slot: SpaceTimeSlot) => Promise<void>;
+  onRefresh: () => Promise<void>;
+  onRegisterSave: (section: AdminSaveSection, registration: AdminSaveRegistration) => void;
 };
 
 function seoulToday(): string {
@@ -28,7 +33,11 @@ function dateKey(year: number, month: number, day: number): string {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-export function RentalCalendar({ bookings, blocks, slots, onBlock, onDeleteBlock, onSaveSlot }: RentalCalendarProps) {
+function sameSlot(left: SpaceTimeSlot, right: SpaceTimeSlot): boolean {
+  return left.label === right.label && left.startTime === right.startTime && left.endTime === right.endTime && left.isActive === right.isActive && left.displayOrder === right.displayOrder;
+}
+
+export function RentalCalendar({ bookings, blocks, slots, onBlock, onDeleteBlock, onSaveSlot, onRefresh, onRegisterSave }: RentalCalendarProps) {
   const [today] = useState(seoulToday);
   const [{ year, month }, setMonth] = useState(() => {
     const [initialYear, initialMonth] = today.split("-").map(Number);
@@ -38,12 +47,38 @@ export function RentalCalendar({ bookings, blocks, slots, onBlock, onDeleteBlock
   const [blockSlotId, setBlockSlotId] = useState("");
   const [reason, setReason] = useState("");
   const [working, setWorking] = useState(false);
+  const [slotDrafts, setSlotDrafts] = useState(slots);
+  const [slotBaseline, setSlotBaseline] = useState(slots);
+  const [savingSlots, setSavingSlots] = useState(false);
+  const previousSlots = useRef(slots);
   const firstDay = new Date(year, month, 1).getDay();
   const days = new Date(year, month + 1, 0).getDate();
   const daysWithSpace = Array.from({ length: firstDay + days }, (_, index) => index - firstDay + 1);
   const monthLabel = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long" }).format(new Date(year, month, 1));
   const bookingDates = useMemo(() => new Set(bookings.filter((booking) => booking.status === "pending" || booking.status === "approved").map((booking) => booking.booking_date)), [bookings]);
   const selectedBlocks = blocks.filter((block) => block.booking_date === selectedDate);
+  const slotsDirty = slotDrafts.length !== slotBaseline.length || slotDrafts.some((slot) => !slotBaseline.some((saved) => saved.id === slot.id && sameSlot(slot, saved)));
+
+  useEffect(() => {
+    if (previousSlots.current === slots) return;
+    previousSlots.current = slots;
+    if (!slotsDirty) { setSlotBaseline(slots); setSlotDrafts(slots); }
+  }, [slots, slotsDirty]);
+
+  const saveSlotsSection = useCallback(async () => {
+    if (!slotsDirty) return;
+    setSavingSlots(true);
+    try {
+      for (const slot of slotDrafts) {
+        const saved = slotBaseline.find((item) => item.id === slot.id);
+        if (saved && !sameSlot(slot, saved)) await onSaveSlot(slot);
+      }
+      setSlotBaseline(slotDrafts);
+      await onRefresh();
+    } finally { setSavingSlots(false); }
+  }, [onRefresh, onSaveSlot, slotBaseline, slotDrafts, slotsDirty]);
+
+  useEffect(() => { onRegisterSave(rentalCalendarSaveSection, { dirty: slotsDirty, save: saveSlotsSection }); }, [onRegisterSave, saveSlotsSection, slotsDirty]);
 
   async function addBlock() {
     setWorking(true);
@@ -100,32 +135,19 @@ export function RentalCalendar({ bookings, blocks, slots, onBlock, onDeleteBlock
         </div>
       </div>
       <div className="admin-slot-editor">
-        <p className="rental-eyebrow">TIME SLOTS</p>
-        {slots.map((slot) => <SlotEditor key={slot.id} slot={slot} onSave={onSaveSlot} />)}
+        <div className="admin-slot-editor__heading"><p className="rental-eyebrow">TIME SLOTS</p><div><span>{slotsDirty ? "저장 대기" : `${slotDrafts.length}개 시간대`}</span><button type="button" disabled={!slotsDirty || savingSlots} onClick={() => void saveSlotsSection().catch(() => undefined)}>{savingSlots ? "저장 중…" : "시간대 저장"}</button></div></div>
+        {slotDrafts.map((slot) => <SlotEditor key={slot.id} slot={slot} onChange={(next) => setSlotDrafts((current) => current.map((draft) => draft.id === next.id ? next : draft))} />)}
       </div>
     </section>
   );
 }
 
-function SlotEditor({ slot, onSave }: { slot: SpaceTimeSlot; onSave: (slot: SpaceTimeSlot) => Promise<void> }) {
-  const [draft, setDraft] = useState(slot);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    setDraft((current) => syncSlotDraft(current, slot));
-  }, [slot.id, slot.label, slot.startTime, slot.endTime, slot.isActive, slot.displayOrder]);
-
-  async function save() {
-    setSaving(true);
-    try { await onSave(draft); } finally { setSaving(false); }
-  }
-
+function SlotEditor({ slot, onChange }: { slot: SpaceTimeSlot; onChange: (slot: SpaceTimeSlot) => void }) {
   return <div className="admin-slot-editor__row">
-    <input aria-label={`${slot.label} 이름`} value={draft.label} onChange={(event) => setDraft({ ...draft, label: event.target.value })} />
-    <input aria-label={`${slot.label} 시작`} type="time" value={draft.startTime} onChange={(event) => setDraft({ ...draft, startTime: event.target.value })} />
-    <input aria-label={`${slot.label} 종료`} type="time" value={draft.endTime} onChange={(event) => setDraft({ ...draft, endTime: event.target.value })} />
-    <label><input type="checkbox" checked={draft.isActive} onChange={(event) => setDraft({ ...draft, isActive: event.target.checked })} />운영</label>
-    <button type="button" disabled={saving} onClick={() => void save()}>저장</button>
+    <input aria-label={`${slot.label} 이름`} value={slot.label} onChange={(event) => onChange({ ...slot, label: event.target.value })} />
+    <input aria-label={`${slot.label} 시작`} type="time" value={slot.startTime} onChange={(event) => onChange({ ...slot, startTime: event.target.value })} />
+    <input aria-label={`${slot.label} 종료`} type="time" value={slot.endTime} onChange={(event) => onChange({ ...slot, endTime: event.target.value })} />
+    <label><input type="checkbox" checked={slot.isActive} onChange={(event) => onChange({ ...slot, isActive: event.target.checked })} />운영</label>
   </div>;
 }
 

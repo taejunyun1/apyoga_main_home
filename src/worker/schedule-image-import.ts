@@ -103,6 +103,12 @@ function compareText(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
+function openAiAnalysisFailureMessage(status: number): string {
+  if (status === 401 || status === 403) return "AI 분석 키 권한을 확인해 주세요.";
+  if (status === 429) return "AI 분석 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.";
+  return "AI 이미지 분석에 실패했습니다.";
+}
+
 function completedOutputText(response: unknown): string {
   if (!isRecord(response) || response.status !== "completed" || !Array.isArray(response.output)) {
     throw new Error("AI 분석 결과가 올바르지 않습니다.");
@@ -147,7 +153,7 @@ export async function analyzeScheduleImage(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "gpt-5.6",
+      model: "gpt-5.6-luna",
       store: false,
       input: [{
         role: "user",
@@ -178,7 +184,7 @@ export async function analyzeScheduleImage(
     }),
   });
 
-  if (!response.ok) throw new Error("AI 이미지 분석에 실패했습니다.");
+  if (!response.ok) throw new Error(openAiAnalysisFailureMessage(response.status));
 
   let parsed: unknown;
   try {

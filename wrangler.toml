@@ -10,7 +10,7 @@ head_sampling_rate = 0.1
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = true
 not_found_handling = "single-page-application"
 
 [[d1_databases]]
@@ -21,7 +21,7 @@ migrations_dir = "migrations"
 
 [vars]
 PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAD-QjFwf7qubR7LF"
-ADMIN_NOTIFICATION_EMAIL = "apyoga.app@gmail.com"
+ADMIN_NOTIFICATION_EMAIL = "a01092157224@gmail.com"
 EMAIL_FROM = "A.P YOGA <no-reply@apyoga.co.kr>"
 SITE_URL = "https://apyoga.co.kr"
 

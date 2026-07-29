@@ -29,7 +29,7 @@ function isUniqueConstraintError(error: unknown): boolean {
 export async function createSpaceBooking(
   db: D1Database,
   input: SpaceBookingInput,
-): Promise<{ bookingId: string; status: "pending" }> {
+): Promise<{ bookingId: string; status: "pending"; startTime: string; endTime: string }> {
   if (isPastSeoulBookingDate(input.bookingDate)) throw new SpaceBookingPastDateError();
   const slots = await getDateAvailability(db, input.bookingDate);
   const selectedSlot = slots.find((slot) => slot.id === input.timeSlotId);
@@ -66,5 +66,5 @@ export async function createSpaceBooking(
     throw error;
   }
 
-  return { bookingId, status: "pending" };
+  return { bookingId, status: "pending", startTime: selectedSlot.startTime, endTime: selectedSlot.endTime };
 }

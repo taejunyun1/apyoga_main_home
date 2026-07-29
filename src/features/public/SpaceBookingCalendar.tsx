@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type SpaceBookingCalendarProps = {
   selectedDate: string;
@@ -6,6 +6,7 @@ type SpaceBookingCalendarProps = {
 };
 
 export type CalendarMonth = { year: number; month: number };
+type CalendarAvailabilityStatus = "available" | "unavailable";
 
 function toDateKey(year: number, month: number, day: number): string {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -21,6 +22,10 @@ export function addMonths({ year, month }: CalendarMonth, amount: number): Calen
   return { year: date.getFullYear(), month: date.getMonth() };
 }
 
+export function calendarAvailabilityEndpoint({ year, month }: CalendarMonth): string {
+  return `/api/space/availability?month=${year}-${String(month + 1).padStart(2, "0")}`;
+}
+
 function todayKey(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Seoul",
@@ -34,6 +39,7 @@ function todayKey(): string {
 
 export function SpaceBookingCalendar({ selectedDate, onSelectDate }: SpaceBookingCalendarProps) {
   const [viewingMonth, setViewingMonth] = useState(() => calendarMonthFromDate(selectedDate));
+  const [availability, setAvailability] = useState<Record<string, CalendarAvailabilityStatus>>({});
   const { year, month } = viewingMonth;
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -42,6 +48,23 @@ export function SpaceBookingCalendar({ selectedDate, onSelectDate }: SpaceBookin
   const isCurrentMonth = year === currentMonth.year && month === currentMonth.month;
   const monthLabel = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long" }).format(new Date(year, month, 1));
   const calendarDays = Array.from({ length: firstDay + daysInMonth }, (_, index) => index - firstDay + 1);
+
+  useEffect(() => {
+    let active = true;
+    setAvailability({});
+    void fetch(calendarAvailabilityEndpoint(viewingMonth))
+      .then(async (response) => response.ok ? response.json() as Promise<{ dates?: Array<{ date?: unknown; status?: unknown }> }> : { dates: [] })
+      .then((data) => {
+        if (!active || !Array.isArray(data.dates)) return;
+        setAvailability(Object.fromEntries(data.dates.flatMap((entry) => (
+          typeof entry.date === "string" && (entry.status === "available" || entry.status === "unavailable")
+            ? [[entry.date, entry.status] as const]
+            : []
+        ))));
+      })
+      .catch(() => { if (active) setAvailability({}); });
+    return () => { active = false; };
+  }, [viewingMonth]);
 
   return (
     <section className="booking-calendar" aria-labelledby="booking-calendar-title">
@@ -75,19 +98,21 @@ export function SpaceBookingCalendar({ selectedDate, onSelectDate }: SpaceBookin
           if (day < 1) return <span key={`blank-${index}`} aria-hidden="true" />;
           const date = toDateKey(year, month, day);
           const past = date < today;
+          const status = past ? undefined : availability[date];
           return (
             <button
               key={date}
               type="button"
               role="gridcell"
-              className={date === selectedDate ? "is-selected" : undefined}
+              className={[date === selectedDate ? "is-selected" : "", status ? `has-${status}` : ""].filter(Boolean).join(" ") || undefined}
               disabled={past}
-              aria-label={`${date} ${past ? "지난 날짜" : "선택"}`}
+              aria-label={`${date} ${past ? "지난 날짜" : status === "available" ? "신청 가능" : status === "unavailable" ? "신청 불가" : "선택"}`}
               aria-pressed={date === selectedDate}
               onClick={() => onSelectDate(date)}
             >
               {day}
               {past && <span className="sr-only">지난 날짜</span>}
+              {status && <span className={`booking-calendar__availability-dot is-${status}`} aria-hidden="true" />}
             </button>
           );
         })}

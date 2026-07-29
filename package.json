@@ -14,14 +14,15 @@
     "contract:smoke": "node scripts/contract-smoke.mjs"
   },
   "dependencies": {
+    "html-to-image": "^1.11.13",
     "react": "latest",
     "react-dom": "latest"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
-    "@vitejs/plugin-react": "4.4.1",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "4.4.1",
     "autoprefixer": "latest",
     "postcss": "latest",
     "tailwindcss": "3.4.17",

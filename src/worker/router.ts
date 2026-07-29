@@ -1,4 +1,4 @@
-import { getDateAvailability } from "./availability";
+import { getDateAvailability, getMonthAvailability } from "./availability";
 import {
   adminSessionCookie,
   createAdminSession,
@@ -21,6 +21,8 @@ import {
 } from "./space-bookings";
 import { parseSpaceBooking } from "./validation";
 import { verifyTurnstileToken } from "./turnstile";
+import { getPublicRentalGuide } from "./rental-guide";
+import { adminRentalRequestEmail, applicantRentalEmail, type RentalEmailBooking } from "./rental-email-content";
 
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status });
@@ -72,15 +74,17 @@ async function handleAdminAuthRequest(request: Request, env: Env): Promise<Respo
   return handleAdminSpaceRequest(request, env);
 }
 
-async function sendBookingReceivedEmails(env: Env, bookingId: string, email: string, bookingDate: string): Promise<void> {
+async function sendBookingReceivedEmails(env: Env, bookingId: string, booking: RentalEmailBooking): Promise<void> {
+  const applicant = applicantRentalEmail("booking_received", booking);
+  const admin = adminRentalRequestEmail(booking);
   await Promise.all([
     sendEmail({
       db: env.DB, apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM, bookingId, eventType: "booking_received",
-      recipient: email, subject: "A.P YOGA 공간 대관 신청 접수", text: `${bookingDate} 대관 신청이 접수되었습니다.`,
+      recipient: booking.email, subject: applicant.subject, text: applicant.text,
     }),
     sendEmail({
       db: env.DB, apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM, bookingId, eventType: "booking_received_admin",
-      recipient: env.ADMIN_NOTIFICATION_EMAIL, subject: "새 공간 대관 신청", text: `${bookingDate} 대관 신청이 접수되었습니다.`,
+      recipient: env.ADMIN_NOTIFICATION_EMAIL, subject: admin.subject, text: admin.text,
     }),
   ]);
 }
@@ -92,6 +96,7 @@ export async function handleApiRequest(request: Request, environment: ApiEnviron
   const env = adminEnvironment(environment);
 
   if (request.method === "GET" && url.pathname === "/api/classes/content") return json(await getPublicClassContent(db));
+  if (request.method === "GET" && url.pathname === "/api/space/guide") return json({ guide: await getPublicRentalGuide(db) });
 
   if (env) {
     const adminResponse = await handleAdminAuthRequest(request, env);
@@ -99,12 +104,16 @@ export async function handleApiRequest(request: Request, environment: ApiEnviron
   }
 
   const dateMatch = url.pathname.match(/^\/api\/space\/availability\/(\d{4}-\d{2}-\d{2})$/);
+  const month = url.searchParams.get("month");
   if (request.method === "GET" && url.pathname === "/api/space/config") {
     return json({ turnstileSiteKey: env?.PUBLIC_TURNSTILE_SITE_KEY ?? "" });
   }
   if (request.method === "GET" && dateMatch) {
     const date = dateMatch[1];
     return json({ date, slots: await getDateAvailability(db, date) });
+  }
+  if (request.method === "GET" && url.pathname === "/api/space/availability" && month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    return json({ month, dates: await getMonthAvailability(db, month) });
   }
 
   if (request.method === "POST" && url.pathname === "/api/space/bookings") {
@@ -115,7 +124,11 @@ export async function handleApiRequest(request: Request, environment: ApiEnviron
       }
       const input = parseSpaceBooking(body);
       const result = await createSpaceBooking(db, input);
-      if (env) await sendBookingReceivedEmails(env, result.bookingId, input.email, input.bookingDate);
+      if (env) await sendBookingReceivedEmails(env, result.bookingId, {
+        name: input.name, phone: input.phone, email: input.email, bookingDate: input.bookingDate,
+        startTime: result.startTime, endTime: result.endTime, guestCount: input.guestCount,
+        purpose: input.purpose, requestMessage: input.requestMessage,
+      });
       return json(result, 201);
     } catch (error) {
       if (error instanceof SpaceBookingConflictError) return json({ error: error.message }, 409);

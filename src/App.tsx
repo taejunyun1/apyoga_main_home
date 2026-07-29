@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
-import { ClassAccordion } from "./components/ClassAccordion";
+import { useEffect, useRef, useState } from "react";
 import { Footer } from "./components/Footer";
 import { FullScreenMenu } from "./components/FullScreenMenu";
 import { HeroSection } from "./components/HeroSection";
 import { RentalSection } from "./components/RentalSection";
 import { ScrollScheduleOverlay } from "./components/ScrollScheduleOverlay";
+import { ScheduleOverlay } from "./components/ScheduleOverlay";
 import { SiteHeader } from "./components/SiteHeader";
+import { StartHereSection } from "./components/StartHereSection";
 import { StudioSection } from "./components/StudioSection";
 import { RentalPage } from "./features/public/RentalPage";
 import { AdminLoginPage } from "./features/admin/AdminLoginPage";
@@ -14,9 +15,12 @@ import { usePublicClassContent } from "./features/classes/public-class-content";
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [classNotice, setClassNotice] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const [adminAuthenticated, setAdminAuthenticated] = useState(false);
   const [adminChecked, setAdminChecked] = useState(false);
+  const scheduleTriggerRef = useRef<HTMLButtonElement>(null);
+  const startHereScheduleTriggerRef = useRef<HTMLButtonElement>(null);
+  const scheduleReturnFocusRef = useRef<HTMLButtonElement | null>(null);
   const isAdminPath = window.location.pathname === "/admin";
   const isPublicLanding = !isAdminPath && window.location.pathname !== "/reservation/rental";
   const classContent = usePublicClassContent(isPublicLanding);
@@ -32,11 +36,17 @@ function App() {
     return () => { active = false; };
   }, [adminChecked, isAdminPath]);
 
-  const announceClassNotice = () => {
-    setClassNotice(true);
-  };
-
   if (window.location.pathname === "/reservation/rental") return <RentalPage />;
+
+  function openSchedule(triggerRef?: React.RefObject<HTMLButtonElement | null>) {
+    scheduleReturnFocusRef.current = triggerRef?.current ?? null;
+    setScheduleOpen(true);
+  }
+
+  function closeSchedule() {
+    setScheduleOpen(false);
+    requestAnimationFrame(() => scheduleReturnFocusRef.current?.focus());
+  }
 
   if (isAdminPath) {
     if (!adminChecked) {
@@ -50,26 +60,26 @@ function App() {
   return (
     <main className="site-shell">
       <div className="site-content" data-menu-background>
-        <SiteHeader onOpenMenu={() => setMenuOpen(true)} onClassNotice={announceClassNotice} />
+        <SiteHeader onOpenMenu={() => setMenuOpen(true)} />
         <div className="hero-schedule-shell">
           <HeroSection />
-          <ScrollScheduleOverlay content={classContent} />
+          <ScrollScheduleOverlay
+            content={classContent}
+            onOpenFullSchedule={() => openSchedule(scheduleTriggerRef)}
+            triggerRef={scheduleTriggerRef}
+          />
         </div>
         <StudioSection />
-        <ClassAccordion content={classContent} onClassNotice={announceClassNotice} />
+        <StartHereSection
+          content={classContent}
+          onOpenSchedule={() => openSchedule(startHereScheduleTriggerRef)}
+          scheduleTriggerRef={startHereScheduleTriggerRef}
+        />
         <RentalSection />
         <Footer />
       </div>
+      <ScheduleOverlay open={scheduleOpen} content={classContent} onClose={closeSchedule} />
       <FullScreenMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <p className="sr-only" role="status" aria-live="polite">
-        {classNotice ? "수업 예약 준비 중" : ""}
-      </p>
-      {classNotice && (
-        <div className="class-notice" role="status">
-          <p>수업 예약 준비 중</p>
-          <button type="button" onClick={() => setClassNotice(false)} aria-label="안내 닫기">×</button>
-        </div>
-      )}
     </main>
   );
 }

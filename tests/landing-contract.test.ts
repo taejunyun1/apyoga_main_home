@@ -1,11 +1,84 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { landingSectionIds } from "../src/content/siteContent";
-import { scheduleOverlayId } from "../src/components/ScrollScheduleOverlay";
+import { landingImages, landingSectionIds, menuItems } from "../src/content/siteContent";
+import {
+  scheduleOverlayActions,
+  scheduleOverlayId,
+} from "../src/components/ScrollScheduleOverlay";
 
 it("keeps the specified landing sections", () => {
-  expect(landingSectionIds).toEqual(["schedule", "studio", "classes", "rental"]);
+  expect(landingSectionIds).toEqual(["schedule", "studio", "start-here", "rental"]);
+});
+
+it("sends contact links to the Kakao channel", () => {
+  const kakaoChannelUrl = "https://pf.kakao.com/_ExjfRs?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAcGRvZgJleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAacSiVlwUtUKiuAfOnAq2WY08er0_PgaA_OdE5Oa9ReKAujoYEU96efdiRg4kw_aem_CQ2z_47UYfrLtie2mkDDcQ";
+  const footer = readFileSync("src/components/Footer.tsx", "utf8");
+
+  expect(menuItems.find((item) => item.label === "Contact")?.href).toBe(kakaoChannelUrl);
+  expect(footer).toContain(`href="${kakaoChannelUrl}"`);
+});
+
+it("shows A.P YOGA's verified address in the footer", () => {
+  const footer = readFileSync("src/components/Footer.tsx", "utf8");
+
+  expect(footer).toContain("전남광주통합특별시 동구 문화전당로 29 (남동) 4층");
 });
 
 it("gives the schedule overlay the destination used by its schedule link", () => {
   expect(scheduleOverlayId).toBe("schedule");
+});
+
+it("keeps the full-schedule opening action on the landing schedule", () => {
+  expect(scheduleOverlayActions).toEqual(["openFullSchedule"]);
+});
+
+it("uses supplied photography instead of the placeholder on the landing page", () => {
+  expect(landingImages.hero).toBe("/images/studio-main.jpg");
+  expect(landingImages.classes).toHaveLength(4);
+  expect(Object.values(landingImages)).not.toContain("/images/ap-yoga-studio-placeholder.png");
+});
+
+it("keeps the schedule dialog animated while respecting reduced motion", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+
+  expect(css).toContain(".schedule-dialog-backdrop");
+  expect(css).toContain(".schedule-dialog");
+  expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+});
+
+it("uses the landing schedule gradient in the full-schedule dialog", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+
+  expect(css).toContain(".schedule-dialog { min-height: calc(100svh - clamp(1.4rem, 3vw, 3rem)); background: #ffd34e; background-image: linear-gradient(118deg, #ffd34e 0%, #ffe596 48%, #ffd34e 100%);");
+});
+
+it("does not reserve viewport-height space below the footer on mobile", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+  const mobileStyles = css.slice(css.indexOf("@media (max-width: 760px)"));
+
+  expect(mobileStyles).toContain(".site-footer { min-height: auto;");
+});
+
+it("keeps the mobile footer statement compact", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+  const mobileStyles = css.slice(css.indexOf("@media (max-width: 760px)"));
+
+  expect(mobileStyles).toContain(".site-footer__statement { margin: 4.5rem 0 5rem;");
+});
+
+it("prevents end-of-page overscroll from exposing a blank canvas", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+
+  expect(css).toContain("html { scroll-behavior: smooth; overscroll-behavior-y: none; background: #7c8872; }");
+});
+
+it("offers mobile-native PNG saving from the full-schedule dialog", () => {
+  const component = readFileSync("src/components/ScheduleOverlay.tsx", "utf8");
+  const css = readFileSync("src/styles.css", "utf8");
+
+  expect(component).toContain("이미지 저장");
+  expect(component).toContain("toBlob");
+  expect(component).toContain("canShareScheduleImage");
+  expect(component).toContain("window.navigator.share");
+  expect(css).toContain("schedule-dialog__export-error");
 });

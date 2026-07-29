@@ -13,6 +13,11 @@ export type PublicClassContent = {
   definitions: ClassDefinition[];
 };
 
+export type ClassDefinitionSchedule = {
+  day: string;
+  times: string[];
+};
+
 export const staticPublicClassContent: PublicClassContent = {
   week: weeklySchedule.map((entry, weekday) => ({
     weekday,
@@ -34,6 +39,39 @@ export function formatScheduleItems(items: ScheduleItemInput[]): string {
   return items
     .map(({ startTime, title }) => [startTime, title].filter(Boolean).join(" "))
     .join("\n");
+}
+
+const koreanWeekdayLabels = ["월", "화", "수", "목", "금", "토", "일"] as const;
+
+function getKoreanClassKey(value: string): string {
+  return value.match(/[가-힣]+/g)?.join("") ?? value.toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function scheduleItemMatchesDefinition(itemTitle: string, definitionName: string): boolean {
+  const itemKey = getKoreanClassKey(itemTitle);
+  const definitionKey = getKoreanClassKey(definitionName);
+  if (!itemKey || !definitionKey) return false;
+  if (definitionKey === "인") return itemKey.startsWith("인");
+  return itemKey.includes(definitionKey) || definitionKey.includes(itemKey);
+}
+
+export function getClassDefinitionSchedule(
+  definition: ClassDefinition,
+  week: PublicScheduleDay[],
+): ClassDefinitionSchedule[] {
+  return week.flatMap((entry) => {
+    const times = entry.items
+      .filter((item) => scheduleItemMatchesDefinition(item.title, definition.name))
+      .map((item) => item.startTime)
+      .filter((time): time is string => Boolean(time))
+      .filter((time, index, values) => values.indexOf(time) === index);
+
+    if (times.length === 0) return [];
+    return [{
+      day: koreanWeekdayLabels[entry.weekday] ?? entry.day,
+      times,
+    }];
+  });
 }
 
 function isScheduleItem(value: unknown): value is ClassScheduleItem {

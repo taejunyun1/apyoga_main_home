@@ -5,6 +5,7 @@ it("configures Workers Assets to serve the SPA for direct reservation routes", (
   const config = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
 
   expect(config).toMatch(/not_found_handling\s*=\s*"single-page-application"/);
+  expect(config).toMatch(/run_worker_first\s*=\s*true/);
 });
 
 it("persists a sampled production log stream for operational incidents", () => {

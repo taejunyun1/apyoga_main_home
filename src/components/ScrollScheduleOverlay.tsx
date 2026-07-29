@@ -1,19 +1,31 @@
+import type { RefObject } from "react";
 import { formatScheduleItems } from "../features/classes/public-class-content";
 import type { PublicClassContent } from "../features/classes/public-class-content";
 
 export const scheduleOverlayId = "schedule";
+export const scheduleOverlayActions = ["openFullSchedule"] as const;
 
-type ScrollScheduleOverlayProps = { content: PublicClassContent };
+export function getCurrentMonthLabel(now: Date): string {
+  return now.toLocaleString("en-US", { month: "long" }).toUpperCase();
+}
 
-export function ScrollScheduleOverlay({ content }: ScrollScheduleOverlayProps) {
+type ScrollScheduleOverlayProps = {
+  content: PublicClassContent;
+  onOpenFullSchedule: () => void;
+  triggerRef: RefObject<HTMLButtonElement | null>;
+};
+
+export function ScrollScheduleOverlay({ content, onOpenFullSchedule, triggerRef }: ScrollScheduleOverlayProps) {
+  const monthLabel = getCurrentMonthLabel(new Date());
+
   return (
     <section id={scheduleOverlayId} className="scroll-schedule-overlay" aria-labelledby="scroll-schedule-title">
       <div className="scroll-schedule-overlay__topline">
         <p>01 / THIS WEEK</p>
-        <a href="#schedule">VIEW FULL SCHEDULE ↗</a>
+        <button ref={triggerRef} type="button" onClick={onOpenFullSchedule}>VIEW FULL SCHEDULE ↗</button>
       </div>
-      <h2 id="scroll-schedule-title">This Week</h2>
-      <div className="scroll-schedule-overlay__grid" role="list" aria-label="이번 주 수업 안내">
+      <h2 id="scroll-schedule-title">{monthLabel}</h2>
+      <div className="scroll-schedule-overlay__grid" role="list" aria-label="이번 달 수업 안내">
         {content.week.map((entry) => (
           <article key={entry.day} role="listitem">
             <h3>{entry.day}</h3>

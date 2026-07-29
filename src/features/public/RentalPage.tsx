@@ -3,6 +3,7 @@ import type { SpaceAvailabilitySlot } from "../../types";
 import { SpaceBookingCalendar } from "./SpaceBookingCalendar";
 import { SpaceBookingForm } from "./SpaceBookingForm";
 import { TimeSlotSelector } from "./TimeSlotSelector";
+import { usePublicRentalGuide } from "./rental-guide";
 
 function seoulToday(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -22,6 +23,7 @@ export function RentalPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const guide = usePublicRentalGuide();
 
   useEffect(() => {
     let cancelled = false;
@@ -61,6 +63,8 @@ export function RentalPage() {
             onSelectSlot={setSelectedSlotId}
             isLoading={loading}
             error={error}
+            bookingDate={bookingDate}
+            guide={guide}
           />
           <SpaceBookingForm
             bookingDate={bookingDate}

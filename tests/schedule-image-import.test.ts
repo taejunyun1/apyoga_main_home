@@ -81,6 +81,15 @@ describe("schedule image analysis", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("identifies an OpenAI rate limit instead of masking the failure", async () => {
+    const rateLimited = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({ error: { message: "rate limit" } }, { status: 429 }),
+    );
+
+    await expect(analyzeScheduleImage(pngFile(), "key", rateLimited))
+      .rejects.toThrow("AI 분석 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.");
+  });
+
   it("sends a non-persistent original-detail structured-output request", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(openAiResponse(validItems));
 
@@ -91,7 +100,7 @@ describe("schedule image analysis", () => {
     expect(url).toBe("https://api.openai.com/v1/responses");
     expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer env-secret");
     const body = JSON.parse(String(init?.body));
-    expect(body.model).toBe("gpt-5.6");
+    expect(body.model).toBe("gpt-5.6-luna");
     expect(body.store).toBe(false);
     expect(body.input[0].content[1]).toMatchObject({
       type: "input_image",
@@ -239,5 +248,21 @@ describe("schedule image import route", () => {
 
     expect(response?.status).toBe(400);
     await expect(response?.json()).resolves.toEqual({ error: "시간표 이미지는 한 장만 선택해 주세요." });
+  });
+
+  it("returns a safe JSON error when image analysis fails", async () => {
+    const form = new FormData();
+    form.append("image", pngFile());
+    const response = await handleAdminClassesRequest(new Request(
+      "https://example.test/api/admin/classes/schedule/import",
+      {
+        method: "POST",
+        headers: { Cookie: "ap_space_admin=opaque" },
+        body: form,
+      },
+    ), { ...env, OPENAI_API_KEY: "" });
+
+    expect(response?.status).toBe(502);
+    await expect(response?.json()).resolves.toEqual({ error: "AI 분석 키가 설정되지 않았습니다." });
   });
 });

@@ -140,7 +140,13 @@ export async function handleAdminClassesRequest(request: Request, env: Env): Pro
     const images: unknown[] = (await request.formData()).getAll("image");
     if (images.length === 0 || !(images[0] instanceof File)) return json({ error: "시간표 이미지를 선택해 주세요." }, 400);
     if (images.length !== 1) return json({ error: "시간표 이미지는 한 장만 선택해 주세요." }, 400);
-    return json({ items: await analyzeScheduleImage(images[0], env.OPENAI_API_KEY) });
+    try {
+      return json({ items: await analyzeScheduleImage(images[0], env.OPENAI_API_KEY) });
+    } catch (error) {
+      return json({
+        error: error instanceof Error ? error.message : "AI 이미지 분석에 실패했습니다.",
+      }, 502);
+    }
   }
   if (request.method === "PUT" && path === "/api/admin/classes/schedule") {
     const input = record(await request.json().catch(() => null));

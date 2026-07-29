@@ -1,5 +1,10 @@
 import type { SpaceAvailabilitySlot } from "../types";
 
+export type CalendarDateAvailability = {
+  date: string;
+  status: "available" | "unavailable";
+};
+
 interface AvailabilityRow {
   id: string;
   label: string;
@@ -47,4 +52,19 @@ export async function getDateAvailability(db: D1Database, date: string): Promise
     if (row.booked === 1) return { ...slot, available: false, reason: "booked" };
     return { ...slot, available: true };
   });
+}
+
+export async function getMonthAvailability(db: D1Database, month: string): Promise<CalendarDateAvailability[]> {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+  const dates = Array.from({ length: daysInMonth }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`);
+  const availability = await Promise.all(dates.map(async (date) => ({
+    date,
+    slots: await getDateAvailability(db, date),
+  })));
+
+  return availability.map(({ date, slots }) => ({
+    date,
+    status: slots.some((slot) => slot.available) ? "available" : "unavailable",
+  }));
 }

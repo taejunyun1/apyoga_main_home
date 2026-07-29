@@ -1,11 +1,17 @@
 import type { SpaceBookingStatus } from "../../types";
 import type { Env } from "../env";
 import { sendEmail, type EmailDeliveryResult } from "../email";
+import { getAdminRentalGuide, saveRentalGuide } from "../rental-guide";
+import { applicantRentalEmail, type RentalEmailBooking } from "../rental-email-content";
 
-interface BookingRow {
+interface BookingRow extends RentalEmailBooking {
   id: string;
-  email: string;
-  booking_date: string;
+  booking_date?: string;
+  start_time?: string;
+  end_time?: string;
+  guest_count?: number;
+  request_message?: string;
+  rejection_reason?: string | null;
   status: SpaceBookingStatus;
 }
 
@@ -58,7 +64,24 @@ async function audit(db: D1Database, action: string, entityType: string, entityI
   ).bind(crypto.randomUUID(), action, entityType, entityId, JSON.stringify(details)).run();
 }
 
-async function applicantEmail(env: Env, booking: BookingRow, eventType: string): Promise<EmailDeliveryResult> {
+function bookingEmailData(booking: BookingRow): RentalEmailBooking {
+  return {
+    name: booking.name ?? "신청자", phone: booking.phone ?? "", email: booking.email,
+    bookingDate: booking.bookingDate ?? booking.booking_date ?? "", startTime: booking.startTime ?? booking.start_time ?? "",
+    endTime: booking.endTime ?? booking.end_time ?? "", guestCount: booking.guestCount ?? booking.guest_count ?? 0,
+    purpose: booking.purpose ?? "", requestMessage: booking.requestMessage ?? booking.request_message ?? "",
+  };
+}
+
+function eventForStatus(status: SpaceBookingStatus): "booking_received" | "booking_approved" | "booking_rejected" | "booking_cancelled" {
+  if (status === "approved") return "booking_approved";
+  if (status === "rejected") return "booking_rejected";
+  if (status === "cancelled") return "booking_cancelled";
+  return "booking_received";
+}
+
+async function applicantEmail(env: Env, booking: BookingRow, eventType: "booking_received" | "booking_approved" | "booking_rejected" | "booking_cancelled", rejectionReason?: string): Promise<EmailDeliveryResult> {
+  const content = applicantRentalEmail(eventType, bookingEmailData(booking), rejectionReason);
   return sendEmail({
     db: env.DB,
     apiKey: env.RESEND_API_KEY,
@@ -66,8 +89,8 @@ async function applicantEmail(env: Env, booking: BookingRow, eventType: string):
     bookingId: booking.id,
     eventType,
     recipient: booking.email,
-    subject: "A.P YOGA 공간 대관 상태 안내",
-    text: `${booking.booking_date} 대관 신청 상태가 ${booking.status}로 변경되었습니다.`,
+    subject: content.subject,
+    text: content.text,
   });
 }
 
@@ -78,14 +101,34 @@ async function getBooking(db: D1Database, id: string): Promise<BookingRow | null
 async function listBookings(url: URL, db: D1Database): Promise<Response> {
   const status = url.searchParams.get("status");
   const date = url.searchParams.get("date");
+  const from = url.searchParams.get("from");
+  const to = url.searchParams.get("to");
   if (status !== null && !bookingStatuses.includes(status as SpaceBookingStatus)) return json({ error: "Invalid status" }, 400);
   if (date !== null && !validDate(date)) return json({ error: "Invalid date" }, 400);
+  if (from !== null && !validDate(from)) return json({ error: "Invalid from" }, 400);
+  if (to !== null && !validDate(to)) return json({ error: "Invalid to" }, 400);
+  if (from !== null && to !== null && from > to) return json({ error: "Invalid date range" }, 400);
   const where: string[] = [];
   const values: string[] = [];
   if (status) { where.push("status = ?"); values.push(status); }
   if (date) { where.push("booking_date = ?"); values.push(date); }
+  if (from) { where.push("booking_date >= ?"); values.push(from); }
+  if (to) { where.push("booking_date <= ?"); values.push(to); }
   const result = await db.prepare(`SELECT * FROM space_bookings${where.length ? ` WHERE ${where.join(" AND ")}` : ""} ORDER BY booking_date, start_time, created_at DESC`).bind(...values).all();
   return json({ bookings: result.results });
+}
+
+async function rentalGuide(request: Request, env: Env): Promise<Response> {
+  if (request.method === "GET") return json({ guide: await getAdminRentalGuide(env.DB) });
+  if (request.method !== "PUT") return json({ error: "Not found" }, 404);
+  try {
+    const guide = await saveRentalGuide(env.DB, await request.json().catch(() => null));
+    await audit(env.DB, "rental_guide_updated", "space_rental_guide", "1", guide);
+    return json({ guide });
+  } catch (error) {
+    if (error instanceof Error && error.message === "Invalid rental guide") return json({ error: error.message }, 400);
+    throw error;
+  }
 }
 
 async function mutateBooking(request: Request, env: Env, id: string, action: StatusAction): Promise<Response> {
@@ -115,7 +158,7 @@ async function mutateBooking(request: Request, env: Env, id: string, action: Sta
   }
   const changed: BookingRow = { ...booking, status };
   await audit(env.DB, `booking_${action}`, "space_booking", id, { status, adminNote, rejectionReason });
-  const email = await applicantEmail(env, changed, `booking_${status}`);
+  const email = await applicantEmail(env, changed, eventForStatus(status), status === "rejected" ? rejectionReason : undefined);
   return json({ bookingId: id, status, email });
 }
 
@@ -132,8 +175,7 @@ async function updateBooking(request: Request, env: Env, id: string): Promise<Re
     "UPDATE space_bookings SET admin_note = COALESCE(?, admin_note), rejection_reason = COALESCE(?, rejection_reason), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
   ).bind(adminNote ?? null, rejectionReason ?? null, id).run();
   await audit(env.DB, "booking_updated", "space_booking", id, { adminNote, rejectionReason });
-  const email = await applicantEmail(env, booking, "booking_updated");
-  return json({ bookingId: id, status: booking.status, email });
+  return json({ bookingId: id, status: booking.status });
 }
 
 async function blockedSlots(request: Request, url: URL, env: Env): Promise<Response> {
@@ -184,6 +226,7 @@ export async function handleAdminSpaceRequest(request: Request, env: Env): Promi
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/admin/space/")) return undefined;
   if (request.method === "GET" && url.pathname === "/api/admin/space/bookings") return listBookings(url, env.DB);
+  if (url.pathname === "/api/admin/space/guide") return rentalGuide(request, env);
   const bookingMatch = url.pathname.match(/^\/api\/admin\/space\/bookings\/([^/]+)$/);
   if (request.method === "GET" && bookingMatch) {
     const booking = await getBooking(env.DB, bookingMatch[1]);

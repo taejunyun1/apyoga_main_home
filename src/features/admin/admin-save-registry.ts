@@ -1,4 +1,4 @@
-export const adminSaveSectionOrder = ["timeSlots", "classSchedule", "classDefinitions"] as const;
+export const adminSaveSectionOrder = ["rentalGuide", "timeSlots", "classSchedule", "classDefinitions"] as const;
 
 export type AdminSaveSection = typeof adminSaveSectionOrder[number];
 

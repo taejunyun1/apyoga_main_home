@@ -1,4 +1,4 @@
-import { studioPlaceholder } from "../content/siteContent";
+import { landingImages } from "../content/siteContent";
 
 export function HeroSection() {
   return (
@@ -6,14 +6,14 @@ export function HeroSection() {
       <div className="hero-section__copy">
         <p className="hero-section__intro">A place to return to your breath.</p>
         <h1 id="hero-title">
-          Practice <em>slowly.</em>
+          Move.<br/><em>Breathe.</em>
           <br />
-          Live <em>fully.</em>
+          <em>Rest.</em>
         </h1>
-        <p className="hero-section__location">SEOUL · EST. 2016</p>
+        <p className="hero-section__location">GWANGJU · EST. 2020</p>
       </div>
       <div className="hero-section__image">
-        <img src={studioPlaceholder} alt="임시 A.P YOGA 스튜디오 이미지 — 실제 공간 사진으로 교체 예정" />
+        <img src={landingImages.hero} alt="창으로 빛이 들어오는 A.P YOGA 수련 공간" />
       </div>
     </section>
   );
