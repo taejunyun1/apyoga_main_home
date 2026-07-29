@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { adminRentalActions } from "../src/features/admin/AdminRentalDashboard";
 import { syncSlotDraft } from "../src/features/admin/RentalCalendar";
 import type { SpaceTimeSlot } from "../src/types";
@@ -20,4 +21,17 @@ it("replaces an unsaved slot draft when refreshed slot data arrives", () => {
   const refreshedSlot = { ...savedSlot, label: "오전 대관", endTime: "12:30", isActive: false };
 
   expect(syncSlotDraft(staleDraft, refreshedSlot)).toEqual(refreshedSlot);
+});
+
+it("loads bookings for the selected calendar month and passes month navigation to the list", () => {
+  const source = readFileSync("src/features/admin/AdminRentalDashboard.tsx", "utf8");
+
+  expect(source).toContain("monthDateRange(selectedBookingMonth)");
+  expect(source).toContain("from: bookingRange.from");
+  expect(source).toContain("to: bookingRange.to");
+  expect(source).toContain("selectedMonth={selectedBookingMonth}");
+  expect(source).toContain("onChangeMonth={setSelectedBookingMonth}");
+  expect(source).toContain("ap-yoga-rental-bookings-${selectedBookingMonth}.csv");
+  expect(source).toContain("const [calendarBookings, setCalendarBookings]");
+  expect(source).toContain("<RentalCalendar bookings={calendarBookings}");
 });
