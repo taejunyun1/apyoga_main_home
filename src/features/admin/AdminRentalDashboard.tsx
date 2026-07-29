@@ -8,6 +8,7 @@ import {
 import { RentalBookingList, type AdminBooking } from "./RentalBookingList";
 import { buildBookingsCsv } from "./booking-export";
 import { emptyBookingFilters, type BookingFilters } from "./RentalBookingList";
+import { monthDateRange, monthKey } from "./rental-booking-view";
 import { RentalCalendar, type AdminBlockedSlot } from "./RentalCalendar";
 import { RentalGuideManager } from "./RentalGuideManager";
 import { ScheduleImageImport, type ScheduleImportItem } from "./ScheduleImageImport";
@@ -80,7 +81,9 @@ type AdminRentalDashboardProps = { onLogout: () => void };
 
 export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
+  const [calendarBookings, setCalendarBookings] = useState<AdminBooking[]>([]);
   const [bookingFilters, setBookingFilters] = useState<BookingFilters>(emptyBookingFilters);
+  const [selectedBookingMonth, setSelectedBookingMonth] = useState(() => monthKey(new Date()));
   const [blocks, setBlocks] = useState<AdminBlockedSlot[]>([]);
   const [slots, setSlots] = useState<SpaceTimeSlot[]>([]);
   const [guide, setGuide] = useState<AdminRentalGuide>();
@@ -94,13 +97,20 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
   const [savingAll, setSavingAll] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string>();
   const [lastSavedAt, setLastSavedAt] = useState<Date>();
+  const bookingRange = useMemo(() => monthDateRange(selectedBookingMonth), [selectedBookingMonth]);
 
   const reload = useCallback(async (throwOnError = false) => {
     setLoading(true);
     setError(undefined);
     try {
-      const [bookingData, blockData, slotData, guideData, scheduleData, definitionData] = await Promise.all([
-        request<{ bookings: AdminBooking[] }>(`/api/admin/space/bookings?${new URLSearchParams(Object.entries(bookingFilters).filter(([, value]) => value))}`),
+      const bookingParams = new URLSearchParams({
+        from: bookingRange.from,
+        to: bookingRange.to,
+        ...(bookingFilters.status ? { status: bookingFilters.status } : {}),
+      });
+      const [bookingData, calendarBookingData, blockData, slotData, guideData, scheduleData, definitionData] = await Promise.all([
+        request<{ bookings: AdminBooking[] }>(`/api/admin/space/bookings?${bookingParams}`),
+        request<{ bookings: AdminBooking[] }>("/api/admin/space/bookings"),
         request<{ blockedSlots: AdminBlockedSlot[] }>("/api/admin/space/blocked-slots"),
         request<{ slots: Array<SpaceTimeSlot & { start_time?: string; end_time?: string; is_active?: number; display_order?: number }> }>("/api/admin/space/time-slots"),
         request<{ guide: AdminRentalGuide }>("/api/admin/space/guide"),
@@ -108,6 +118,7 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
         request<{ definitions: Array<{ id: string; name: string; summary: string; display_order: number; is_active: number }> }>("/api/admin/classes/definitions"),
       ]);
       setBookings(bookingData.bookings ?? []);
+      setCalendarBookings(calendarBookingData.bookings ?? []);
       setBlocks(blockData.blockedSlots ?? []);
       setSlots((slotData.slots ?? []).map((slot) => ({
         ...slot,
@@ -139,17 +150,17 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
       setLoading(false);
       setHasLoaded(true);
     }
-  }, [bookingFilters]);
+  }, [bookingFilters.status, bookingRange.from, bookingRange.to]);
 
   useEffect(() => { void reload(); }, [reload]);
 
   const today = seoulToday();
   const monthPrefix = today.slice(0, 7);
   const summary = useMemo(() => ({
-    pending: bookings.filter((booking) => booking.status === "pending").length,
-    today: bookings.filter((booking) => booking.booking_date === today && (booking.status === "pending" || booking.status === "approved")).length,
-    month: bookings.filter((booking) => booking.booking_date.startsWith(monthPrefix) && (booking.status === "pending" || booking.status === "approved")).length,
-  }), [bookings, monthPrefix, today]);
+    pending: calendarBookings.filter((booking) => booking.status === "pending").length,
+    today: calendarBookings.filter((booking) => booking.booking_date === today && (booking.status === "pending" || booking.status === "approved")).length,
+    month: calendarBookings.filter((booking) => booking.booking_date.startsWith(monthPrefix) && (booking.status === "pending" || booking.status === "approved")).length,
+  }), [calendarBookings, monthPrefix, today]);
 
   async function action(bookingId: string, actionName: "approve" | "reject" | "cancel" | "complete", detail: { adminNote: string; rejectionReason: string }) {
     setWorkingId(bookingId);
@@ -231,7 +242,7 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
     const link = document.createElement("a");
     const url = URL.createObjectURL(new Blob([buildBookingsCsv(bookings)], { type: "text/csv;charset=utf-8" }));
     link.href = url;
-    link.download = `ap-yoga-rental-bookings-${today}.csv`;
+    link.download = `ap-yoga-rental-bookings-${selectedBookingMonth}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -277,9 +288,9 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
       <div><span>대기 신청</span><strong>{summary.pending}</strong></div><div><span>오늘 대관</span><strong>{summary.today}</strong></div><div><span>이번 달 운영</span><strong>{summary.month}</strong></div>
     </section>
     {shouldShowAdminDashboardLoading(loading, hasLoaded) ? <p className="admin-loading">운영 데이터를 불러오고 있습니다.</p> : <>
-      <RentalBookingList bookings={bookings} workingId={workingId} onAction={(bookingId, actionName, detail) => void action(bookingId, actionName, detail)} onSaveDetail={(bookingId, detail) => void saveBookingDetail(bookingId, detail)} filters={bookingFilters} onApplyFilters={setBookingFilters} onClearFilters={() => setBookingFilters(emptyBookingFilters)} onExport={downloadBookings} />
+      <RentalBookingList bookings={bookings} selectedMonth={selectedBookingMonth} workingId={workingId} onAction={(bookingId, actionName, detail) => void action(bookingId, actionName, detail)} onSaveDetail={(bookingId, detail) => void saveBookingDetail(bookingId, detail)} filters={bookingFilters} onApplyFilters={setBookingFilters} onChangeMonth={setSelectedBookingMonth} onExport={downloadBookings} />
       <RentalGuideManager guide={guide} onSave={saveGuide} onRegisterSave={registerSave} />
-      <RentalCalendar bookings={bookings} blocks={blocks} slots={slots} onBlock={addBlock} onDeleteBlock={deleteBlock} onSaveSlot={saveSlot} onRefresh={refreshAdminData} onRegisterSave={registerSave} />
+      <RentalCalendar bookings={calendarBookings} blocks={blocks} slots={slots} onBlock={addBlock} onDeleteBlock={deleteBlock} onSaveSlot={saveSlot} onRefresh={refreshAdminData} onRegisterSave={registerSave} />
       <ScheduleImageImport onAnalyze={analyzeScheduleImage} onApply={applyImportedSchedule} />
       <ClassContentManager
         schedule={schedule}
