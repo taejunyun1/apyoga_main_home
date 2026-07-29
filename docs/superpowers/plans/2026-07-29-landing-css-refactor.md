@@ -4,7 +4,7 @@
 
 **Goal:** 현재 디자인을 픽셀 단위로 유지하면서 랜딩 CSS를 전역·랜딩·운영 화면 파일로 분리한다.
 
-**Architecture:** `src/main.tsx`가 전역, 랜딩, 운영 스타일을 순서대로 import한다. 선택자와 선언값은 보존하고, 랜딩의 반복 색상과 선만 동일한 값의 CSS 변수로 치환한다.
+**Architecture:** `src/main.tsx`가 전역, 랜딩, 대관, 관리자 스타일을 순서대로 import한다. 선택자와 선언값은 보존하고, 랜딩의 반복 색상과 선만 동일한 값의 CSS 변수로 치환한다.
 
 **Tech Stack:** React, TypeScript, Vite, PostCSS, Vitest, Playwright CLI
 
@@ -38,24 +38,44 @@
 **Files:**
 - Modify: `src/styles.css`
 - Create: `src/styles/landing.css`
-- Create: `src/styles/operations.css`
+- Create: `src/styles/rental.css`
+- Create: `src/styles/admin.css`
 - Modify: `src/main.tsx`
 
 **Interfaces:**
 - Consumes: 원본 `src/styles.css`의 선언 순서와 선택자
-- Produces: `styles.css → landing.css → operations.css` import 순서
+- Produces: `styles.css → landing.css → rental.css → admin.css` import 순서
 
 - [x] **Step 1: 원본 규칙을 전역·랜딩·운영 그룹으로 기계적으로 분류한다**
 - [x] **Step 2: 랜딩 색상과 구분선을 동일 값의 CSS 변수로 치환한다**
 - [x] **Step 3: `main.tsx`에서 세 파일을 순서대로 import한다**
 - [x] **Step 4: `npm test -- --run tests/landing-css-refactor.test.ts tests/landing-contract.test.ts tests/start-here-section.test.ts`를 실행해 통과를 확인한다**
 
-### Task 3: 시각·전체 회귀 검증
+### Task 3: 대관·관리자 CSS 경계 분리
+
+**Files:**
+- Create: `src/styles/rental.css`
+- Create: `src/styles/admin.css`
+- Delete: `src/styles/operations.css`
+- Modify: `src/main.tsx`
+- Modify: `tests/landing-css-refactor.test.ts`
+
+**Interfaces:**
+- Consumes: `src/styles/operations.css`의 254개 규칙
+- Produces: 대관과 관리자 전용 스타일 파일 및 안정적인 cascade 순서
+
+- [x] **Step 1: 대관·관리자 파일 경계를 요구하는 실패 테스트를 작성한다**
+- [x] **Step 2: 선택자와 media query를 역할별 파일로 분리한다**
+- [x] **Step 3: 이전 파일과 새 두 파일의 254개 선언이 일치하는지 AST로 비교한다**
+- [x] **Step 4: 운영 사이트와 관리자 로그인 계산 스타일이 일치하는지 확인한다**
+
+### Task 4: 시각·전체 회귀 검증
 
 **Files:**
 - Verify: `src/styles.css`
 - Verify: `src/styles/landing.css`
-- Verify: `src/styles/operations.css`
+- Verify: `src/styles/rental.css`
+- Verify: `src/styles/admin.css`
 
 **Interfaces:**
 - Consumes: 로컬 production preview

@@ -8,7 +8,7 @@
 
 - `styles.css`에는 Tailwind 진입점과 전역 토큰·기본 요소 규칙만 둔다.
 - 랜딩, 전체 시간표, 메뉴, 푸터 규칙은 `src/styles/landing.css`로 이동한다.
-- 대관 예약과 관리자 규칙은 `src/styles/operations.css`로 이동만 하며 선언값은 변경하지 않는다.
+- 대관 예약 규칙은 `src/styles/rental.css`, 관리자 규칙은 `src/styles/admin.css`로 분리하며 선언값은 변경하지 않는다.
 - 랜딩에서 반복되는 색상과 1px 구분선을 공통 CSS 변수로 치환한다.
 - React 구조, 클래스 이름, 문구, 애니메이션 값, 반응형 breakpoint는 변경하지 않는다.
 
@@ -16,7 +16,8 @@
 
 - `src/styles.css`: Tailwind 지시문, 색상·선·간격 토큰, 전역 reset
 - `src/styles/landing.css`: 공개 랜딩 및 랜딩 오버레이의 데스크톱·모바일·reduced-motion 규칙
-- `src/styles/operations.css`: `/reservation/rental`, `/admin`, 시간표 이미지 가져오기 규칙
+- `src/styles/rental.css`: `/reservation/rental` 규칙과 대관·관리자에서 함께 쓰는 `.rental-eyebrow`
+- `src/styles/admin.css`: `/admin`과 시간표 이미지 가져오기 규칙
 - `src/main.tsx`: 위 세 파일을 cascade 순서대로 로드
 
 ## 회귀 방지
