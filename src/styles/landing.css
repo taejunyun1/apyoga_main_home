@@ -96,7 +96,14 @@
 .studio-section__image--3 { right: 0; bottom: 0; width: 61%; height: 34%; border-top: var(--line-ink); border-left: var(--line-ink); }
 .studio-section__image--4 { bottom: 0; left: 0; width: 39%; height: 25%; border-top: var(--line-ink); border-right: var(--line-ink); }
 .rental-section { background: var(--color-warm-gray); }
-.rental-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: var(--line-ink); background: var(--color-mist); }
+.rental-carousel { position: relative; overflow: hidden; touch-action: pan-y; }
+.rental-carousel img { height: 100%; object-fit: cover; transition: opacity .24s ease; }
+.rental-carousel__button { position: absolute; top: 50%; display: grid; width: 2.45rem; aspect-ratio: 1; place-items: center; border: var(--line-ink); background: color-mix(in srgb, var(--color-ivory) 92%, transparent); color: var(--color-ink); font-family: var(--font-display); font-size: 1.2rem; line-height: 1; transform: translateY(-50%); }
+.rental-carousel__button--previous { left: 1rem; }.rental-carousel__button--next { right: 1rem; }
+.rental-carousel__dots { position: absolute; right: 1.05rem; bottom: 1rem; display: flex; gap: .38rem; }.rental-carousel__dots span { width: .42rem; aspect-ratio: 1; border: 1px solid var(--color-ivory); border-radius: 50%; }.rental-carousel__dots span.is-active { background: var(--color-ivory); }
+.rental-guide { border-top: var(--line-ink); background: var(--color-mist); }
+.rental-guide__toggle { display: grid; width: 100%; grid-template-columns: 1fr auto; gap: 1rem; align-items: end; border: 0; padding: clamp(1.65rem, 3.7vw, 3.25rem) var(--space-page-x); background: transparent; color: inherit; text-align: left; }.rental-guide__toggle span { font-family: var(--font-display); font-size: .58rem; letter-spacing: .04em; }.rental-guide__toggle strong { display: block; margin-top: .5rem; font-family: var(--font-display); font-size: clamp(1.5rem, 2.3vw, 2.6rem); font-weight: 400; letter-spacing: -.045em; line-height: .96; }.rental-guide__toggle b { font-family: var(--font-display); font-size: 1.6rem; font-weight: 400; line-height: .9; }
+.rental-guide__content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: var(--line-ink); }.rental-guide__content[hidden] { display: none; }
 .rental-guide article { padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 5.2vw, 6rem); border-right: var(--line-ink); }.rental-guide article:last-child { border-right: 0; }.rental-guide .section-index { margin: 0 0 clamp(3rem, 8vw, 8rem); }.rental-guide article > div { display: grid; grid-template-columns: minmax(6rem, .5fr) 1fr; gap: 1rem; border-top: var(--line-ink); padding: .8rem 0; }.rental-guide article > div:last-child { border-bottom: var(--line-ink); }.rental-guide span { font-family: var(--font-display); font-size: .64rem; letter-spacing: .04em; }.rental-guide article p { margin: 0; white-space: pre-line; font-size: .78rem; line-height: 1.65; }
 
 .start-here { border-top: var(--line-ink); background: var(--color-ivory); }
@@ -190,20 +197,20 @@
   .hero-section__image { min-height: 0; }
   .hero-section__location { align-self: auto; }
   .split-section { display: block; }
-  .split-section__copy { min-height: 0; padding: 3rem 1.25rem 3.5rem; }
-  .section-index { margin-bottom: 5.8rem; }
+  .split-section__copy { min-height: 0; padding: var(--space-section-y-mobile) 1.25rem; }
+  .section-index { margin-bottom: clamp(3.2rem, 14vw, 4.6rem); }
   .split-section h2 { font-size: clamp(3.8rem, 17vw, 6rem); }
-  .split-section__copy > p:not(.section-index) { margin: 2rem 0 3rem; }
-  .split-section__image { min-height: 125vw; border-top: var(--line-ink); border-left: 0; }
+  .split-section__copy > p:not(.section-index) { margin: var(--space-content-gap-mobile) 0 2.25rem; }
+  .split-section__image { min-height: auto; aspect-ratio: 4 / 5; border-top: var(--line-ink); border-left: 0; }
   .studio-section__images { min-height: 132vw; border-top: var(--line-ink); border-left: 0; }
   .studio-section__image--1 { width: 76%; height: 50%; }
   .studio-section__image--2 { width: 49%; height: 32%; }
   .studio-section__image--3 { width: 63%; height: 34%; }
   .studio-section__image--4 { width: 42%; height: 26%; }
   .start-here__intro { display: block; }
-  .start-here__copy { min-height: 0; padding: 3rem 1.25rem 3.5rem; }
-  .start-here__copy h2 { margin: 0 0 2rem; font-size: clamp(3.8rem, 17vw, 6rem); }
-  .start-here__image { min-height: 108vw; border-top: var(--line-ink); border-left: 0; }
+  .start-here__copy { min-height: 0; padding: var(--space-section-y-mobile) 1.25rem; }
+  .start-here__copy h2 { margin: 0 0 var(--space-content-gap-mobile); font-size: clamp(3.8rem, 17vw, 6rem); }
+  .start-here__image { min-height: auto; aspect-ratio: 5 / 4; border-top: var(--line-ink); border-left: 0; }
   .start-here__flow { display: block; }
   .start-here__card { width: 100%; min-height: 7.8rem; border-right: 0; border-bottom: var(--line-ink); padding: 1.1rem 1.25rem; }
   .start-here__card > span { margin-bottom: 1rem; }
@@ -241,7 +248,8 @@
   .scroll-schedule-overlay__grid article { display: grid; min-height: 0; grid-template-columns: 4.2rem 1fr; gap: .6rem; padding: .95rem 0; border-right: 0; border-bottom: var(--line-ink); }
   .scroll-schedule-overlay__grid article:last-child { border-bottom: 0; }
   .scroll-schedule-overlay__grid h3 { margin: 0; }
-  .rental-guide { display: block; }.rental-guide article { border-right: 0; border-bottom: var(--line-ink); }.rental-guide article:last-child { border-bottom: 0; }.rental-guide .section-index { margin-bottom: 3rem; }.rental-guide article > div { grid-template-columns: 7.2rem 1fr; } }
+  .rental-carousel__button { width: 2.25rem; }.rental-carousel__button--previous { left: .8rem; }.rental-carousel__button--next { right: .8rem; }.rental-carousel__dots { right: .85rem; bottom: .85rem; }
+  .rental-guide__toggle { padding: 1.5rem 1.25rem; }.rental-guide__toggle strong { font-size: 1.7rem; }.rental-guide__content { display: block; }.rental-guide article { padding: var(--space-section-y-mobile) 1.25rem; border-right: 0; border-bottom: var(--line-ink); }.rental-guide article:last-child { border-bottom: 0; }.rental-guide .section-index { margin-bottom: 2rem; }.rental-guide article > div { grid-template-columns: 7.2rem 1fr; } }
 @media (prefers-reduced-motion: reduce) {
   .hero-schedule-shell .hero-section { position: relative; }
   .scroll-schedule-overlay { margin-top: 0; }

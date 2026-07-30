@@ -12,7 +12,12 @@ export const landingImages = {
     "/images/_IMG0283.jpg",
     "/images/_IMG0259.jpg",
   ],
-  rental: "/images/_IMG0183.jpg",
+  rental: [
+    { src: "/images/_IMG0183.jpg", alt: "따뜻한 테이블이 놓인 A.P YOGA 공간" },
+    { src: "/images/_IMG0270.jpg", alt: "넓게 비워진 A.P YOGA 요가 공간" },
+    { src: "/images/studio-main.jpg", alt: "채광이 들어오는 A.P YOGA 요가 공간" },
+    { src: "/images/_IMG0255.jpg", alt: "A.P YOGA의 주방 공간" },
+  ],
 } as const;
 
 type MenuItem = {
