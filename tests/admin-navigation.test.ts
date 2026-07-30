@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   adminViewFromHash,
   adminViewHash,
@@ -27,4 +28,15 @@ describe("admin menu navigation", () => {
     expect(adminViewHash("overview")).toBe("#overview");
     expect(adminViewHash("settings")).toBe("#settings");
   });
+});
+
+it("styles a desktop rail and a mobile horizontal menu", () => {
+  const css = readFileSync("src/styles/admin.css", "utf8");
+
+  expect(css).toContain(".admin-dashboard__workspace");
+  expect(css).toContain("grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr)");
+  expect(css).toContain(".admin-navigation");
+  expect(css).toContain("position: sticky");
+  expect(css).toContain('.admin-navigation a[aria-current="page"]');
+  expect(css).toContain("overflow-x: auto");
 });

@@ -13,6 +13,16 @@
 .admin-dashboard__save-time { color: #667060; font-size: .59rem; font-style: normal; letter-spacing: .03em; white-space: nowrap; }
 .admin-dashboard__header button, .admin-block-list button, .admin-slot-editor button { border: 0; border-bottom: 1px solid #171717; padding: 0 0 .2rem; background: transparent; font: inherit; font-size: .65rem; }
 .admin-dashboard__header button:disabled, .admin-class-content button:disabled, .admin-slot-editor button:disabled { cursor: not-allowed; opacity: .38; }
+.admin-dashboard__workspace { display: grid; grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr); min-height: calc(100svh - 4rem); }
+.admin-dashboard__content { min-width: 0; border-left: 1px solid #171717; }
+.admin-navigation { position: sticky; top: 0; display: grid; height: 100svh; align-content: start; background: #f3f2ee; }
+.admin-navigation a { display: grid; gap: .35rem; border-bottom: 1px solid #171717; padding: 1.15rem 1.25rem; color: inherit; text-decoration: none; }
+.admin-navigation a strong { font-family: var(--font-display); font-size: .76rem; font-weight: 500; }
+.admin-navigation a span { color: #667060; font-size: .56rem; line-height: 1.4; }
+.admin-navigation a[aria-current="page"] { background: #7c8872; color: #faf9f6; }
+.admin-navigation a[aria-current="page"] span { color: inherit; opacity: .78; }
+.admin-navigation a:focus-visible { outline: 2px solid #ffd34e; outline-offset: -2px; }
+.admin-panel[hidden] { display: none; }
 .admin-dashboard__intro { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; padding: clamp(3rem, 7vw, 8rem) clamp(1.25rem, 8vw, 11rem); border-bottom: 1px solid #171717; background: #f3f2ee; }
 .admin-dashboard__intro .rental-eyebrow { grid-column: 1 / -1; margin: 0 0 clamp(2rem, 6vw, 7rem); }
 .admin-dashboard h1 { font-size: clamp(4.4rem, 10vw, 10rem); }
@@ -132,6 +142,12 @@
   .admin-dashboard__header div { flex-wrap: wrap; justify-content: flex-end; gap: .55rem .8rem; }
   .admin-dashboard__header span { display: none; }
   .admin-dashboard__save-time { font-size: .54rem; }
+  .admin-dashboard__workspace { display: block; min-height: 0; }
+  .admin-dashboard__content { border-left: 0; }
+  .admin-navigation { position: sticky; z-index: 5; top: 0; display: flex; height: auto; overflow-x: auto; border-bottom: 1px solid #171717; background: #f3f2ee; scrollbar-width: none; }
+  .admin-navigation::-webkit-scrollbar { display: none; }
+  .admin-navigation a { min-width: max-content; border-right: 1px solid #171717; border-bottom: 0; padding: .9rem 1rem; }
+  .admin-navigation a span { display: none; }
   .admin-dashboard__intro { display: block; padding: 3rem 1.25rem; }
   .admin-dashboard__intro .rental-eyebrow { margin-bottom: 4.5rem; }
   .admin-dashboard h1 { font-size: clamp(4rem, 19vw, 6.8rem); }
