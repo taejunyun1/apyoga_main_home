@@ -38,3 +38,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--color-ink); out
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+@media (max-width: 760px) {
+  :root {
+    --space-section-y-mobile: 2.5rem;
+    --space-content-gap-mobile: 2rem;
+  }
+}

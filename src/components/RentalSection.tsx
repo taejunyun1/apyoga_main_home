@@ -6,6 +6,7 @@ import { cycleRentalPhoto, getRentalSwipeDirection } from "./rental-carousel";
 export function RentalSection() {
   const guideGroups = groupRentalGuide(usePublicRentalGuide());
   const [photoIndex, setPhotoIndex] = useState(0);
+  const [guideOpen, setGuideOpen] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const photo = landingImages.rental[photoIndex];
 
@@ -58,7 +59,14 @@ export function RentalSection() {
         </div>
       </section>
       {guideGroups.length > 0 && <section className="rental-guide" aria-label="대관 안내">
-        {guideGroups.map((group) => <article key={group.title}><p className="section-index">{group.title}</p>{group.entries.map((entry) => <div key={entry.label}><span>{entry.label}</span><p>{entry.value}</p></div>)}</article>)}
+        <button className="rental-guide__toggle" type="button" aria-expanded={guideOpen} aria-controls="rental-guide-content" onClick={() => setGuideOpen((open) => !open)}>
+          <span>RENTAL GUIDE</span>
+          <strong>공간 및 이용 안내</strong>
+          <b aria-hidden="true">{guideOpen ? "−" : "+"}</b>
+        </button>
+        <div id="rental-guide-content" hidden={!guideOpen} className="rental-guide__content">
+          {guideGroups.map((group) => <article key={group.title}><p className="section-index">{group.title}</p>{group.entries.map((entry) => <div key={entry.label}><span>{entry.label}</span><p>{entry.value}</p></div>)}</article>)}
+        </div>
       </section>}
     </>
   );

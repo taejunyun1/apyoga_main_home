@@ -55,6 +55,26 @@ it("gives rental photo controls accessible labels", () => {
   expect(rental).toContain('aria-roledescription="carousel"');
 });
 
+it("keeps the rental guide collapsed behind an accessible toggle", () => {
+  const rental = readFileSync("src/components/RentalSection.tsx", "utf8");
+
+  expect(rental).toContain('aria-controls="rental-guide-content"');
+  expect(rental).toContain("aria-expanded={guideOpen}");
+  expect(rental).toContain("공간 및 이용 안내");
+});
+
+it("uses global mobile spacing tokens and avoids viewport-height media gaps", () => {
+  const global = readFileSync("src/styles.css", "utf8");
+  const landing = readFileSync("src/styles/landing.css", "utf8");
+
+  expect(global).toContain("--space-section-y-mobile");
+  expect(global).toContain("--space-content-gap-mobile");
+  expect(landing).toContain(".split-section__image { min-height: auto;");
+  expect(landing).toContain("aspect-ratio: 4 / 5;");
+  expect(landing).toContain(".rental-carousel__button");
+  expect(landing).toContain(".rental-guide__toggle");
+});
+
 it("keeps the schedule dialog animated while respecting reduced motion", () => {
   const css = readFileSync("src/styles/landing.css", "utf8");
 
