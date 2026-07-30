@@ -31,31 +31,34 @@
     <path d="M435-18 453 83 470 172 502 322"/>
   </g>
 
-  <path d="M451-10 463 82 476 171 496 316" fill="none" stroke="#7f8b76" stroke-width="7"/>
-  <path id="walking-route" d="M455 96c-6 30-10 55-26 72-21 22-63 23-98 36" fill="none" stroke="#171717" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 7"/>
+  <path d="M473-10 484 68 487 164 503 316" fill="none" stroke="#7f8b76" stroke-width="7"/>
+  <path id="walking-route" d="M478 87c-21 39-30 64-62 82-29 16-74 19-116 30" fill="none" stroke="#171717" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 7"/>
 
-  <g transform="translate(455 91)">
+  <g id="station-label" transform="translate(484 74)">
     <circle r="17" fill="#faf9f6" stroke="#7f8b76" stroke-width="2"/>
     <circle r="5" fill="#7f8b76"/>
-    <text x="0" y="38" fill="#171717" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="15" font-weight="600" text-anchor="middle">문화전당역</text>
-    <text x="0" y="55" fill="#65705e" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="12" text-anchor="middle">1·2번 출구</text>
+    <rect class="map-label-plate" x="-72" y="25" width="144" height="43" fill="#ecece9"/>
+    <text x="0" y="43" fill="#171717" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="15" font-weight="600" text-anchor="middle">문화전당역</text>
+    <text x="0" y="60" fill="#65705e" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="12" text-anchor="middle">1·2번 출구</text>
   </g>
 
-  <g transform="translate(318 209)">
+  <g id="studio-label" transform="translate(282 202)">
     <path d="M0-29c17 0 30 13 30 30 0 23-30 51-30 51S-30 24-30 1c0-17 13-30 30-30Z" fill="#7f8b76"/>
     <circle cy="1" r="14" fill="#faf9f6"/>
     <text x="0" y="5" fill="#171717" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="7.5" font-weight="700" text-anchor="middle">AP</text>
-    <text x="0" y="71" fill="#171717" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="16" font-weight="700" letter-spacing=".7" text-anchor="middle">A.P YOGA</text>
+    <rect class="map-label-plate" x="-64" y="56" width="128" height="28" fill="#ecece9"/>
+    <text x="0" y="75" fill="#171717" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="16" font-weight="700" letter-spacing=".7" text-anchor="middle">A.P YOGA</text>
   </g>
 
-  <g transform="translate(604 223)">
+  <g id="acc-label" transform="translate(606 214)">
     <path d="M-65-35h130v70H-65Z" fill="none" stroke="#aab2a3" stroke-width="1"/>
     <path d="M-54-23h108M-54-8h108M-54 7h108M-54 22h108" stroke="#c3c9bd" stroke-width="1"/>
+    <rect class="map-label-plate" x="-85" y="41" width="170" height="27" fill="#ecece9"/>
     <text x="0" y="59" fill="#65705e" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="14" font-weight="600" text-anchor="middle">국립아시아문화전당</text>
   </g>
 
-  <g transform="translate(351 173)">
-    <rect x="-34" y="-10" width="68" height="20" fill="#ecece9"/>
+  <g transform="translate(378 158)">
+    <rect class="map-label-plate" x="-42" y="-11" width="84" height="22" fill="#ecece9"/>
     <text fill="#65705e" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="11" letter-spacing=".4" text-anchor="middle">도보 약 2분</text>
   </g>
 </svg>

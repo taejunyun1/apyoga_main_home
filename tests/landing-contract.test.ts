@@ -84,6 +84,9 @@ it("styles the studio location with the existing landing tokens", () => {
   expect(css).toContain(".studio-location { display: grid;");
   expect(css).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
   expect(css).toContain("background: var(--color-warm-gray);");
+  expect(css).toContain("--studio-location-block-gap:");
+  expect(css).toContain("row-gap: var(--studio-location-block-gap);");
+  expect(css).toContain(".studio-location__access div + div");
   expect(css).toContain(".studio-location__map { border-left: var(--line-ink);");
   expect(css).toContain("aspect-ratio: 2.35 / 1;");
 });
@@ -102,6 +105,10 @@ it("uses a focused SVG map with only essential location landmarks", () => {
   expect(map).toContain("문화전당역 1·2번 출구");
   expect(map).toContain("국립아시아문화전당");
   expect(map).toContain('id="walking-route"');
+  expect(map).toContain('id="station-label"');
+  expect(map).toContain('id="studio-label"');
+  expect(map).toContain('id="acc-label"');
+  expect(map).toContain('class="map-label-plate"');
   expect(map).not.toContain("동구청");
   expect(map).not.toContain("금남로4가역");
   expect(map).not.toContain("ACC 주차장");
