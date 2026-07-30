@@ -63,6 +63,25 @@ it("keeps the rental guide collapsed behind an accessible toggle", () => {
   expect(rental).toContain("공간 및 이용 안내");
 });
 
+it("adds the studio location after the rental guide without a new section number", () => {
+  const rental = readFileSync("src/components/RentalSection.tsx", "utf8");
+
+  expect(rental).toContain("STUDIO LOCATION");
+  expect(rental).toContain("광주광역시 동구 문화전당로 29 (남동) 4층");
+  expect(rental).toContain("네이버 지도에서 보기");
+  expect(rental).toContain('target="_blank"');
+  expect(rental).not.toContain("05 / LOCATION");
+});
+
+it("styles the studio location with the existing landing tokens", () => {
+  const css = readFileSync("src/styles/landing.css", "utf8");
+
+  expect(css).toContain(".studio-location { display: grid;");
+  expect(css).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
+  expect(css).toContain("background: var(--color-warm-gray);");
+  expect(css).toContain(".studio-location__map { border-left: var(--line-ink);");
+});
+
 it("uses global mobile spacing tokens and avoids viewport-height media gaps", () => {
   const global = readFileSync("src/styles.css", "utf8");
   const landing = readFileSync("src/styles/landing.css", "utf8");
