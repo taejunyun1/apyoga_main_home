@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
+  AdminNavigation,
+  AdminPanel,
   adminViewFromHash,
   adminViewHash,
   adminViews,
@@ -28,6 +31,18 @@ describe("admin menu navigation", () => {
     expect(adminViewHash("overview")).toBe("#overview");
     expect(adminViewHash("settings")).toBe("#settings");
   });
+});
+
+it("marks the current menu and hides inactive panels accessibly", () => {
+  const navigation = renderToStaticMarkup(
+    <AdminNavigation activeView="classes" onChange={() => undefined} />,
+  );
+  const inactivePanel = renderToStaticMarkup(
+    <AdminPanel view="settings" activeView="classes">설정</AdminPanel>,
+  );
+
+  expect(navigation).toContain('href="#classes" aria-current="page"');
+  expect(inactivePanel).toContain('data-admin-view="settings" hidden=""');
 });
 
 it("styles a desktop rail and a mobile horizontal menu", () => {
