@@ -25,6 +25,8 @@ import { verifyTurnstileToken } from "./turnstile";
 import { getPublicRentalGuide } from "./rental-guide";
 import { adminRentalRequestEmail, applicantRentalEmail, type RentalEmailBooking } from "./rental-email-content";
 import { getReservationSettings } from "./reservation-settings";
+import { parseInteractionEvent, recordInteractionEvent } from "./analytics";
+import { handleAdminInsightsRequest } from "./routes/admin-insights";
 
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status });
@@ -72,11 +74,16 @@ async function handleAdminAuthRequest(request: Request, env: Env): Promise<Respo
   }
   const isProtectedAdminRoute = url.pathname.startsWith("/api/admin/space/")
     || url.pathname.startsWith("/api/admin/classes/")
-    || url.pathname === "/api/admin/reservation-settings";
+    || url.pathname === "/api/admin/reservation-settings"
+    || url.pathname === "/api/admin/analytics"
+    || url.pathname === "/api/admin/audit-logs";
   if (!isProtectedAdminRoute) return undefined;
   if (!await hasActiveAdminSession(env.DB, sessionId)) return json({ error: "Unauthorized" }, 401);
   if (url.pathname.startsWith("/api/admin/classes/")) return handleAdminClassesRequest(request, env);
   if (url.pathname === "/api/admin/reservation-settings") return handleAdminReservationSettingsRequest(request, env);
+  if (url.pathname === "/api/admin/analytics" || url.pathname === "/api/admin/audit-logs") {
+    return handleAdminInsightsRequest(request, env);
+  }
   return handleAdminSpaceRequest(request, env);
 }
 
@@ -104,6 +111,19 @@ export async function handleApiRequest(request: Request, environment: ApiEnviron
   if (request.method === "GET" && url.pathname === "/api/classes/content") return json(await getPublicClassContent(db));
   if (request.method === "GET" && url.pathname === "/api/space/guide") return json({ guide: await getPublicRentalGuide(db) });
   if (request.method === "GET" && url.pathname === "/api/reservation-settings") return json({ settings: await getReservationSettings(db) });
+  if (request.method === "POST" && url.pathname === "/api/analytics/events") {
+    const contentLength = Number(request.headers.get("Content-Length") ?? 0);
+    if (Number.isFinite(contentLength) && contentLength > 512) return json({ error: "Invalid event" }, 400);
+    const text = await request.text();
+    if (text.length > 512) return json({ error: "Invalid event" }, 400);
+    const payload = (() => {
+      try { return JSON.parse(text) as unknown; } catch { return null; }
+    })();
+    const event = parseInteractionEvent(payload);
+    if (!event) return json({ error: "Invalid event" }, 400);
+    await recordInteractionEvent(db, event);
+    return new Response(null, { status: 204 });
+  }
 
   if (env) {
     const adminResponse = await handleAdminAuthRequest(request, env);
