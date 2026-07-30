@@ -11,6 +11,7 @@ import { emptyBookingFilters, type BookingFilters } from "./RentalBookingList";
 import { monthDateRange, monthKey } from "./rental-booking-view";
 import { RentalCalendar, type AdminBlockedSlot } from "./RentalCalendar";
 import { RentalGuideManager } from "./RentalGuideManager";
+import { ReservationSettingsManager, type ReservationSettings } from "./ReservationSettingsManager";
 import { ScheduleImageImport, type ScheduleImportItem } from "./ScheduleImageImport";
 import {
   saveDirtyAdminSections,
@@ -71,6 +72,10 @@ export function lastAdminSaveMessage(date: Date): string {
   return `마지막 저장: ${formatAdminSaveTime(date)}`;
 }
 
+export function bookingStatusUpdateNotice(status: "sent" | "failed"): string {
+  return status === "sent" ? "신청 상태를 변경하고 신청자 안내 메일을 발송했습니다." : "신청 상태는 변경했지만 신청자 안내 메일 발송에 실패했습니다.";
+}
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, { credentials: "same-origin", ...options });
   if (!response.ok) throw new Error(adminRequestErrorMessage(await response.json().catch(() => null)));
@@ -87,6 +92,7 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
   const [blocks, setBlocks] = useState<AdminBlockedSlot[]>([]);
   const [slots, setSlots] = useState<SpaceTimeSlot[]>([]);
   const [guide, setGuide] = useState<AdminRentalGuide>();
+  const [reservationSettings, setReservationSettings] = useState<ReservationSettings>();
   const [schedule, setSchedule] = useState<AdminClassScheduleItem[]>([]);
   const [definitions, setDefinitions] = useState<AdminClassDefinition[]>([]);
   const [workingId, setWorkingId] = useState<string>();
@@ -108,12 +114,13 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
         to: bookingRange.to,
         ...(bookingFilters.status ? { status: bookingFilters.status } : {}),
       });
-      const [bookingData, calendarBookingData, blockData, slotData, guideData, scheduleData, definitionData] = await Promise.all([
+      const [bookingData, calendarBookingData, blockData, slotData, guideData, reservationSettingsData, scheduleData, definitionData] = await Promise.all([
         request<{ bookings: AdminBooking[] }>(`/api/admin/space/bookings?${bookingParams}`),
         request<{ bookings: AdminBooking[] }>("/api/admin/space/bookings"),
         request<{ blockedSlots: AdminBlockedSlot[] }>("/api/admin/space/blocked-slots"),
         request<{ slots: Array<SpaceTimeSlot & { start_time?: string; end_time?: string; is_active?: number; display_order?: number }> }>("/api/admin/space/time-slots"),
         request<{ guide: AdminRentalGuide }>("/api/admin/space/guide"),
+        request<{ settings: ReservationSettings }>("/api/admin/reservation-settings"),
         request<{ schedule: Array<{ id: string; weekday: number; start_time: string | null; title: string; display_order: number; is_active: number }> }>("/api/admin/classes/schedule"),
         request<{ definitions: Array<{ id: string; name: string; summary: string; display_order: number; is_active: number }> }>("/api/admin/classes/definitions"),
       ]);
@@ -128,6 +135,7 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
         displayOrder: slot.displayOrder ?? slot.display_order ?? 0,
       })));
       setGuide(guideData.guide);
+      setReservationSettings(reservationSettingsData.settings);
       setSchedule((scheduleData.schedule ?? []).map((item) => ({
         id: item.id,
         weekday: item.weekday,
@@ -165,8 +173,9 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
   async function action(bookingId: string, actionName: "approve" | "reject" | "cancel" | "complete", detail: { adminNote: string; rejectionReason: string }) {
     setWorkingId(bookingId);
     try {
-      await request(`/api/admin/space/bookings/${bookingId}/${actionName}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(detail) });
+      const result = await request<{ email?: { status?: "sent" | "failed" } }>(`/api/admin/space/bookings/${bookingId}/${actionName}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(detail) });
       await reload();
+      if (result.email?.status) setSaveNotice(bookingStatusUpdateNotice(result.email.status));
       setLastSavedAt(new Date());
     } catch (reason) { setError(reason instanceof Error ? reason.message : "상태를 변경하지 못했습니다."); }
     finally { setWorkingId(undefined); }
@@ -199,6 +208,11 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
   const saveGuide = useCallback(async (nextGuide: AdminRentalGuide) => {
     await request("/api/admin/space/guide", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextGuide) });
     setGuide(nextGuide);
+    setLastSavedAt(new Date());
+  }, []);
+  const saveReservationSettings = useCallback(async (nextSettings: ReservationSettings) => {
+    const result = await request<{ settings: ReservationSettings }>("/api/admin/reservation-settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextSettings) });
+    setReservationSettings(result.settings);
     setLastSavedAt(new Date());
   }, []);
   const mutateClassContent = useCallback(async <T,>(url: string, method: "POST" | "PATCH" | "DELETE", body: unknown): Promise<T> =>
@@ -289,6 +303,7 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
     </section>
     {shouldShowAdminDashboardLoading(loading, hasLoaded) ? <p className="admin-loading">운영 데이터를 불러오고 있습니다.</p> : <>
       <RentalBookingList bookings={bookings} selectedMonth={selectedBookingMonth} workingId={workingId} onAction={(bookingId, actionName, detail) => void action(bookingId, actionName, detail)} onSaveDetail={(bookingId, detail) => void saveBookingDetail(bookingId, detail)} filters={bookingFilters} onApplyFilters={setBookingFilters} onChangeMonth={setSelectedBookingMonth} onExport={downloadBookings} />
+      <ReservationSettingsManager settings={reservationSettings} onSave={saveReservationSettings} onRegisterSave={registerSave} />
       <RentalGuideManager guide={guide} onSave={saveGuide} onRegisterSave={registerSave} />
       <RentalCalendar bookings={calendarBookings} blocks={blocks} slots={slots} onBlock={addBlock} onDeleteBlock={deleteBlock} onSaveSlot={saveSlot} onRefresh={refreshAdminData} onRegisterSave={registerSave} />
       <ScheduleImageImport onAnalyze={analyzeScheduleImage} onApply={applyImportedSchedule} />

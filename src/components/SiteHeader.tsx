@@ -1,8 +1,9 @@
 type SiteHeaderProps = {
   onOpenMenu: () => void;
+  reservationUrl: string;
 };
 
-export function SiteHeader({ onOpenMenu }: SiteHeaderProps) {
+export function SiteHeader({ onOpenMenu, reservationUrl }: SiteHeaderProps) {
   return (
     <header className="site-header">
       <a className="site-header__brand" href="#top" aria-label="A.P YOGA 홈으로">
@@ -11,7 +12,7 @@ export function SiteHeader({ onOpenMenu }: SiteHeaderProps) {
 <div className="site-header__actions">
   <a
     className="site-header__class-link"
-    href="https://pcmap.place.naver.com/place/1046628757/ticket?entry=bmp"
+    href={reservationUrl}
     target="_blank"
     rel="noreferrer"
   >

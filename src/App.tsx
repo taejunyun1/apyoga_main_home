@@ -12,6 +12,7 @@ import { RentalPage } from "./features/public/RentalPage";
 import { AdminLoginPage } from "./features/admin/AdminLoginPage";
 import { AdminRentalDashboard } from "./features/admin/AdminRentalDashboard";
 import { usePublicClassContent } from "./features/classes/public-class-content";
+import { useReservationSettings } from "./features/public/reservation-settings";
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -24,6 +25,7 @@ function App() {
   const isAdminPath = window.location.pathname === "/admin";
   const isPublicLanding = !isAdminPath && window.location.pathname !== "/reservation/rental";
   const classContent = usePublicClassContent(isPublicLanding);
+  const reservationUrl = useReservationSettings(isPublicLanding);
 
   useEffect(() => {
     if (!isAdminPath || adminChecked) return;
@@ -60,7 +62,7 @@ function App() {
   return (
     <main className="site-shell">
       <div className="site-content" data-menu-background>
-        <SiteHeader onOpenMenu={() => setMenuOpen(true)} />
+        <SiteHeader onOpenMenu={() => setMenuOpen(true)} reservationUrl={reservationUrl} />
         <div className="hero-schedule-shell">
           <HeroSection />
           <ScrollScheduleOverlay
@@ -72,6 +74,7 @@ function App() {
         <StudioSection />
         <StartHereSection
           content={classContent}
+          reservationUrl={reservationUrl}
           onOpenSchedule={() => openSchedule(startHereScheduleTriggerRef)}
           scheduleTriggerRef={startHereScheduleTriggerRef}
         />

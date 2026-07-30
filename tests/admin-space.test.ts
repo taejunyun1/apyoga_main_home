@@ -59,6 +59,15 @@ describe("admin space API", () => {
     });
   });
 
+  it("returns the configured Naver reservation destination publicly", async () => {
+    const response = await handleApiRequest(new Request("https://example.test/api/reservation-settings"), { ...env, DB: dbWith() });
+
+    expect(response?.status).toBe(200);
+    await expect(response?.json()).resolves.toMatchObject({
+      settings: { naverReservationUrl: "https://pcmap.place.naver.com/place/1046628757/ticket?entry=bmp" },
+    });
+  });
+
   it("lists bookings within the selected inclusive date range", async () => {
     preparedQueries = [];
     const response = await handleApiRequest(new Request("https://example.test/api/admin/space/bookings?status=pending&from=2026-08-01&to=2026-08-31", {
@@ -82,6 +91,15 @@ describe("admin space API", () => {
     const response = await handleApiRequest(new Request("https://example.test/api/admin/space/bookings"), {
       ...env, DB: dbWith(),
     });
+
+    expect(response?.status).toBe(401);
+  });
+
+  it("rejects reservation setting changes without an active session", async () => {
+    const response = await handleApiRequest(new Request("https://example.test/api/admin/reservation-settings", {
+      method: "PUT",
+      body: JSON.stringify({ naverReservationUrl: "https://booking.naver.com/booking/12/bizes/34" }),
+    }), { ...env, DB: dbWith() });
 
     expect(response?.status).toBe(401);
   });

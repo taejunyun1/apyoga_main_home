@@ -4,13 +4,15 @@ import {
   getClassDefinitionSchedule,
   type PublicClassContent,
 } from "../features/classes/public-class-content";
+import { defaultNaverReservationUrl } from "../features/public/reservation-settings";
 
 export const startHereSectionId = "start-here";
 export const startHereActions = ["openSchedule", "toggleClassPreview", "openNaverReservation"] as const;
-export const naverReservationUrl = "https://pcmap.place.naver.com/place/1046628757/ticket?entry=bmp";
+export const naverReservationUrl = defaultNaverReservationUrl;
 
 type StartHereSectionProps = {
   content: PublicClassContent;
+  reservationUrl: string;
   onOpenSchedule: () => void;
   scheduleTriggerRef: RefObject<HTMLButtonElement | null>;
 };
@@ -19,7 +21,7 @@ export function toggleExpandedClass(currentId: string | null, selectedId: string
   return currentId === selectedId ? null : selectedId;
 }
 
-export function StartHereSection({ content, onOpenSchedule, scheduleTriggerRef }: StartHereSectionProps) {
+export function StartHereSection({ content, reservationUrl, onOpenSchedule, scheduleTriggerRef }: StartHereSectionProps) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [expandedClassId, setExpandedClassId] = useState<string | null>(null);
 
@@ -53,7 +55,7 @@ export function StartHereSection({ content, onOpenSchedule, scheduleTriggerRef }
           <strong>나에게 맞는<br />수련 선택</strong>
           <small>{previewOpen ? "수련 소개 닫기 −" : "수련 소개 열기 +"}</small>
         </button>
-        <a className="start-here__card start-here__reserve" href={naverReservationUrl} target="_blank" rel="noreferrer">
+        <a className="start-here__card start-here__reserve" href={reservationUrl} target="_blank" rel="noreferrer">
           <span>03 / RESERVE</span>
           <strong>네이버에서<br />수업 예약하기</strong>
           <small>예약으로 이동 ↗</small>

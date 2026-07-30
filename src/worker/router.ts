@@ -13,6 +13,7 @@ import type { Env } from "./env";
 import { handleAdminSpaceRequest } from "./routes/admin-space";
 import { getPublicClassContent } from "./class-content";
 import { handleAdminClassesRequest } from "./routes/admin-classes";
+import { handleAdminReservationSettingsRequest } from "./routes/admin-reservation-settings";
 import {
   SpaceBookingConflictError,
   SpaceBookingPastDateError,
@@ -23,6 +24,7 @@ import { parseSpaceBooking } from "./validation";
 import { verifyTurnstileToken } from "./turnstile";
 import { getPublicRentalGuide } from "./rental-guide";
 import { adminRentalRequestEmail, applicantRentalEmail, type RentalEmailBooking } from "./rental-email-content";
+import { getReservationSettings } from "./reservation-settings";
 
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status });
@@ -68,9 +70,13 @@ async function handleAdminAuthRequest(request: Request, env: Env): Promise<Respo
   if (request.method === "GET" && url.pathname === "/api/admin/session") {
     return json({ authenticated: await hasActiveAdminSession(env.DB, sessionId) });
   }
-  if (!url.pathname.startsWith("/api/admin/space/") && !url.pathname.startsWith("/api/admin/classes/")) return undefined;
+  const isProtectedAdminRoute = url.pathname.startsWith("/api/admin/space/")
+    || url.pathname.startsWith("/api/admin/classes/")
+    || url.pathname === "/api/admin/reservation-settings";
+  if (!isProtectedAdminRoute) return undefined;
   if (!await hasActiveAdminSession(env.DB, sessionId)) return json({ error: "Unauthorized" }, 401);
   if (url.pathname.startsWith("/api/admin/classes/")) return handleAdminClassesRequest(request, env);
+  if (url.pathname === "/api/admin/reservation-settings") return handleAdminReservationSettingsRequest(request, env);
   return handleAdminSpaceRequest(request, env);
 }
 
@@ -97,6 +103,7 @@ export async function handleApiRequest(request: Request, environment: ApiEnviron
 
   if (request.method === "GET" && url.pathname === "/api/classes/content") return json(await getPublicClassContent(db));
   if (request.method === "GET" && url.pathname === "/api/space/guide") return json({ guide: await getPublicRentalGuide(db) });
+  if (request.method === "GET" && url.pathname === "/api/reservation-settings") return json({ settings: await getReservationSettings(db) });
 
   if (env) {
     const adminResponse = await handleAdminAuthRequest(request, env);

@@ -26,3 +26,10 @@ it("uses action-focused booking cards with explicit information groups", () => {
   expect(source).toContain("admin-booking-card__decision");
   expect(source).toContain("메모 및 상세 보기");
 });
+
+it("tells the administrator whether a status notice email was sent", () => {
+  const source = readFileSync("src/features/admin/AdminRentalDashboard.tsx", "utf8");
+
+  expect(source).toContain("bookingStatusUpdateNotice");
+  expect(source).toContain("신청자 안내 메일을 발송했습니다.");
+});

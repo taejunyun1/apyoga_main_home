@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { landingImages } from "../content/siteContent";
 import type { PublicClassContent } from "../features/classes/public-class-content";
+import { defaultNaverReservationUrl } from "../features/public/reservation-settings";
 
 type ClassAccordionProps = {
   content: PublicClassContent;
@@ -38,7 +39,7 @@ export function ClassAccordion({ content }: ClassAccordionProps) {
         </div>
 <a
   className="text-link class-notice-link"
-  href="https://pcmap.place.naver.com/place/1046628757/ticket?entry=bmp"
+  href={defaultNaverReservationUrl}
   target="_blank"
   rel="noreferrer"
 >
