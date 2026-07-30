@@ -6,7 +6,7 @@ const config = await readFile(resolve(projectRoot, "wrangler.toml"), "utf8");
 const requiredConfig = [
   'binding = "DB"',
   'binding = "ASSETS"',
-  'run_worker_first = ["/api/*"]',
+  "run_worker_first = true",
 ];
 
 const missing = requiredConfig.filter((entry) => !config.includes(entry));

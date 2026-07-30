@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ADMIN_PASSWORD_MAX_LENGTH,
   adminSessionCookie,
+  hasActiveAdminSession,
   parseAdminCookie,
   verifyAdminCredentials,
 } from "../src/worker/admin-auth";
@@ -104,6 +105,40 @@ describe("admin authentication", () => {
     expect(value).toContain("Secure");
     expect(value).toContain("SameSite=Strict");
     expect(value).toContain("Path=/api/admin");
+  });
+
+  it("does not accept an expired D1 session", async () => {
+    const db = {
+      prepare() {
+        return {
+          bind() {
+            return {
+              async first() {
+                return null;
+              },
+            };
+          },
+        };
+      },
+    } as unknown as D1Database;
+
+    await expect(hasActiveAdminSession(
+      db,
+      "expired-session",
+      new Date("2026-07-30T08:00:00.000Z"),
+    )).resolves.toBe(false);
+  });
+
+  it("rejects an oversized login body before reading credentials", async () => {
+    const { db, queries } = loginDb();
+    const response = await handleApiRequest(new Request("https://apyoga.co.kr/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Content-Length": "2048" },
+      body: JSON.stringify({ username: "admin", password: "yoga2026" }),
+    }), { ...loginEnv, DB: db });
+
+    expect(response?.status).toBe(413);
+    expect(queries).toEqual([]);
   });
 
   it("returns a retry delay after five failed production login attempts", async () => {

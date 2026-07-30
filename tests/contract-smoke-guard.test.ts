@@ -14,7 +14,7 @@ database_id = "00000000-0000-0000-0000-000000000000"
 
 [assets]
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = true
 `;
 
 function runSmokeWith(fileName: string, content: string, directory = "src"): string {

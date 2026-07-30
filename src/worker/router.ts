@@ -64,7 +64,15 @@ async function handleAdminAuthRequest(request: Request, env: Env): Promise<Respo
   if (!url.pathname.startsWith("/api/admin/")) return undefined;
   const sessionId = parseAdminCookie(request.headers.get("Cookie"));
   if (request.method === "POST" && url.pathname === "/api/admin/login") {
-    const body = await request.json().catch(() => null);
+    const contentLength = Number(request.headers.get("Content-Length") ?? 0);
+    if (Number.isFinite(contentLength) && contentLength > 1024) {
+      return json({ error: "Request body too large" }, 413);
+    }
+    const loginText = await request.text();
+    if (loginText.length > 1024) return json({ error: "Request body too large" }, 413);
+    const body = (() => {
+      try { return JSON.parse(loginText) as unknown; } catch { return null; }
+    })();
     const input = body !== null && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
     const username = typeof input.username === "string" ? input.username : "";
     const password = typeof input.password === "string" ? input.password : "";
