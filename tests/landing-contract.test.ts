@@ -73,6 +73,7 @@ it("adds the studio location after the rental guide without a new section number
   expect(rental).toContain("문화전당역 1·2번 출구");
   expect(rental).not.toContain("국립아시아문화전당 인근");
   expect(rental).toContain("네이버 지도에서 보기");
+  expect(rental).toContain('const naverMapUrl = "https://naver.me/5RhfKNtk"');
   expect(rental).toContain('target="_blank"');
   expect(rental).not.toContain("05 / LOCATION");
 });

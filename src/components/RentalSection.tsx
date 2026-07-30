@@ -3,7 +3,7 @@ import { landingImages } from "../content/siteContent";
 import { groupRentalGuide, usePublicRentalGuide } from "../features/public/rental-guide";
 import { cycleRentalPhoto, getRentalSwipeDirection } from "./rental-carousel";
 
-const naverMapUrl = "https://map.naver.com/p/search/%EA%B4%91%EC%A3%BC%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%8F%99%EA%B5%AC%20%EB%AC%B8%ED%99%94%EC%A0%84%EB%8B%B9%EB%A1%9C%2029";
+const naverMapUrl = "https://naver.me/5RhfKNtk";
 
 function StudioLocation() {
   return (
