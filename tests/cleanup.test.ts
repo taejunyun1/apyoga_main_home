@@ -16,10 +16,12 @@ describe("retention cleanup", () => {
 
     await cleanupExpiredRecords(db, new Date("2027-07-26T03:00:00Z"));
 
-    expect(queries).toHaveLength(3);
-    expect(queries[0]).toContain("DELETE FROM email_deliveries");
-    expect(queries[0]).toContain("datetime(?)");
-    expect(queries[1]).toContain("DELETE FROM audit_logs");
-    expect(queries[2]).toContain("DELETE FROM space_bookings");
+    expect(queries).toHaveLength(4);
+    expect(queries[0]).toContain("DELETE FROM interaction_events");
+    expect(queries[0]).toContain("-180 days");
+    expect(queries[1]).toContain("DELETE FROM email_deliveries");
+    expect(queries[1]).toContain("datetime(?)");
+    expect(queries[2]).toContain("DELETE FROM audit_logs");
+    expect(queries[3]).toContain("DELETE FROM space_bookings");
   });
 });

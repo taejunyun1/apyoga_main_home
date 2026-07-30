@@ -7,6 +7,9 @@ export function retentionCutoff(now = new Date()): string {
 export async function cleanupExpiredRecords(db: D1Database, now = new Date()): Promise<void> {
   const cutoff = retentionCutoff(now);
   await db.prepare(
+    "DELETE FROM interaction_events WHERE created_at < datetime(?, '-180 days')",
+  ).bind(now.toISOString()).run();
+  await db.prepare(
     "DELETE FROM email_deliveries WHERE booking_id IN (SELECT id FROM space_bookings WHERE created_at < datetime(?))",
   ).bind(cutoff).run();
   await db.prepare(
