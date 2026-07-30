@@ -32,6 +32,19 @@ it("keeps the full-schedule opening action on the landing schedule", () => {
   expect(scheduleOverlayActions).toEqual(["openFullSchedule"]);
 });
 
+it("tracks the approved landing interactions at their actual click locations", () => {
+  const header = readFileSync("src/components/SiteHeader.tsx", "utf8");
+  const startHere = readFileSync("src/components/StartHereSection.tsx", "utf8");
+  const schedule = readFileSync("src/components/ScrollScheduleOverlay.tsx", "utf8");
+  const rental = readFileSync("src/components/RentalSection.tsx", "utf8");
+
+  expect(header).toContain('trackInteraction("naver_reservation", "header")');
+  expect(startHere).toContain('trackInteraction("naver_reservation", "start_here")');
+  expect(startHere).toContain('trackInteraction("full_schedule", "start_here")');
+  expect(schedule).toContain('trackInteraction("full_schedule", "weekly_schedule")');
+  expect(rental).toContain('trackInteraction("naver_map", "studio_location")');
+});
+
 it("uses supplied photography instead of the placeholder on the landing page", () => {
   expect(landingImages.hero).toBe("/images/studio-main.jpg");
   expect(landingImages.classes).toHaveLength(4);

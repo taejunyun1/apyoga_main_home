@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import { formatScheduleItems } from "../features/classes/public-class-content";
 import type { PublicClassContent } from "../features/classes/public-class-content";
+import { trackInteraction } from "../features/public/interaction-tracking";
 
 export const scheduleOverlayId = "schedule";
 export const scheduleOverlayActions = ["openFullSchedule"] as const;
@@ -22,7 +23,16 @@ export function ScrollScheduleOverlay({ content, onOpenFullSchedule, triggerRef 
     <section id={scheduleOverlayId} className="scroll-schedule-overlay" aria-labelledby="scroll-schedule-title">
       <div className="scroll-schedule-overlay__topline">
         <p>01 / THIS WEEK</p>
-        <button ref={triggerRef} type="button" onClick={onOpenFullSchedule}>VIEW FULL SCHEDULE ↗</button>
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => {
+            trackInteraction("full_schedule", "weekly_schedule");
+            onOpenFullSchedule();
+          }}
+        >
+          VIEW FULL SCHEDULE ↗
+        </button>
       </div>
       <h2 id="scroll-schedule-title">{monthLabel}</h2>
       <div className="scroll-schedule-overlay__grid" role="list" aria-label="이번 달 수업 안내">

@@ -1,3 +1,5 @@
+import { trackInteraction } from "../features/public/interaction-tracking";
+
 type SiteHeaderProps = {
   onOpenMenu: () => void;
   reservationUrl: string;
@@ -15,6 +17,7 @@ export function SiteHeader({ onOpenMenu, reservationUrl }: SiteHeaderProps) {
     href={reservationUrl}
     target="_blank"
     rel="noreferrer"
+    onClick={() => trackInteraction("naver_reservation", "header")}
   >
     BOOK A CLASS <span aria-hidden="true">↗</span>
   </a>

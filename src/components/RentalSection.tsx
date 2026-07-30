@@ -3,6 +3,7 @@ import { landingImages } from "../content/siteContent";
 import { groupRentalGuide, usePublicRentalGuide } from "../features/public/rental-guide";
 import { cycleRentalPhoto, getRentalSwipeDirection } from "./rental-carousel";
 import { copyStudioAddress, studioAddress } from "./studio-address-copy";
+import { trackInteraction } from "../features/public/interaction-tracking";
 
 const naverMapUrl = "https://naver.me/5RhfKNtk";
 
@@ -65,7 +66,13 @@ function StudioLocation() {
             <p>문화전당역 1·2번 출구 · 도보 약 2분</p>
           </div>
         </div>
-        <a className="text-link" href={naverMapUrl} target="_blank" rel="noopener noreferrer">
+        <a
+          className="text-link"
+          href={naverMapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackInteraction("naver_map", "studio_location")}
+        >
           네이버 지도에서 보기 <span aria-hidden="true">↗</span>
         </a>
       </div>

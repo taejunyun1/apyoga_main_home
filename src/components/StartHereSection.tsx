@@ -5,6 +5,7 @@ import {
   type PublicClassContent,
 } from "../features/classes/public-class-content";
 import { defaultNaverReservationUrl } from "../features/public/reservation-settings";
+import { trackInteraction } from "../features/public/interaction-tracking";
 
 export const startHereSectionId = "start-here";
 export const startHereActions = ["openSchedule", "toggleClassPreview", "openNaverReservation"] as const;
@@ -39,7 +40,15 @@ export function StartHereSection({ content, reservationUrl, onOpenSchedule, sche
         </figure>
       </div>
       <div className="start-here__flow">
-        <button ref={scheduleTriggerRef} type="button" className="start-here__card" onClick={onOpenSchedule}>
+        <button
+          ref={scheduleTriggerRef}
+          type="button"
+          className="start-here__card"
+          onClick={() => {
+            trackInteraction("full_schedule", "start_here");
+            onOpenSchedule();
+          }}
+        >
           <span>01 / LOOK</span>
           <strong>이번 주<br />수업 일정 확인</strong>
           <small>전체 일정 보기 ↗</small>
@@ -55,7 +64,13 @@ export function StartHereSection({ content, reservationUrl, onOpenSchedule, sche
           <strong>나에게 맞는<br />수련 선택</strong>
           <small>{previewOpen ? "수련 소개 닫기 −" : "수련 소개 열기 +"}</small>
         </button>
-        <a className="start-here__card start-here__reserve" href={reservationUrl} target="_blank" rel="noreferrer">
+        <a
+          className="start-here__card start-here__reserve"
+          href={reservationUrl}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => trackInteraction("naver_reservation", "start_here")}
+        >
           <span>03 / RESERVE</span>
           <strong>네이버에서<br />수업 예약하기</strong>
           <small>예약으로 이동 ↗</small>
