@@ -19,6 +19,13 @@ import {
   type AdminSaveSection,
 } from "./admin-save-registry";
 import { AdminAuditHistory, AdminInsights } from "./AdminInsights";
+import {
+  AdminNavigation,
+  AdminPanel,
+  adminViewFromHash,
+  adminViewHash,
+  type AdminView,
+} from "./AdminNavigation";
 
 export const adminRentalActions = ["approve", "reject", "cancel", "complete", "block", "editSlot"] as const;
 
@@ -104,6 +111,7 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
   const [savingAll, setSavingAll] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string>();
   const [lastSavedAt, setLastSavedAt] = useState<Date>();
+  const [activeView, setActiveView] = useState<AdminView>(() => adminViewFromHash(window.location.hash));
   const bookingRange = useMemo(() => monthDateRange(selectedBookingMonth), [selectedBookingMonth]);
 
   const reload = useCallback(async (throwOnError = false) => {
@@ -162,6 +170,11 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
   }, [bookingFilters.status, bookingRange.from, bookingRange.to]);
 
   useEffect(() => { void reload(); }, [reload]);
+  useEffect(() => {
+    const syncHash = () => setActiveView(adminViewFromHash(window.location.hash));
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
 
   const today = seoulToday();
   const monthPrefix = today.slice(0, 7);
@@ -293,35 +306,57 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
       setError(reason instanceof Error ? reason.message : "변경사항을 저장하지 못했습니다.");
     } finally { setSavingAll(false); }
   }, [saveRegistrations]);
+  const changeAdminView = useCallback((view: AdminView) => {
+    setActiveView(view);
+    window.history.replaceState(null, "", adminViewHash(view));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   return <main className="admin-dashboard">
     <header className="admin-dashboard__header"><a href="/">A.P YOGA</a><div><span>SPACE RENTAL / ADMIN</span><time className="admin-dashboard__save-time">{lastSavedAt ? lastAdminSaveMessage(lastSavedAt) : "마지막 저장: 아직 없음"}</time><button type="button" disabled={!hasUnsavedChanges || savingAll} onClick={() => void saveAllChanges()}>{savingAll ? "전체 저장 중…" : "변경사항 전체 저장"}</button><button type="button" onClick={() => void logout()}>로그아웃</button></div></header>
-    <div className="admin-dashboard__intro"><p className="rental-eyebrow">OPERATIONS</p><h1>공간 대관<br />운영</h1><p>무료 MVP 운영 화면입니다. 수업 예약 시스템은 연결하지 않습니다.</p></div>
-    {error && <p className="admin-error" role="alert">{error}<button type="button" onClick={() => setError(undefined)}>닫기</button></p>}
-    {saveNotice && <p className="admin-save-notice" role="status">{saveNotice}</p>}
-    <section className="admin-summary" aria-label="대관 요약">
-      <div><span>대기 신청</span><strong>{summary.pending}</strong></div><div><span>오늘 대관</span><strong>{summary.today}</strong></div><div><span>이번 달 운영</span><strong>{summary.month}</strong></div>
-    </section>
-    <AdminInsights />
-    {shouldShowAdminDashboardLoading(loading, hasLoaded) ? <p className="admin-loading">운영 데이터를 불러오고 있습니다.</p> : <>
-      <RentalBookingList bookings={bookings} selectedMonth={selectedBookingMonth} workingId={workingId} onAction={(bookingId, actionName, detail) => void action(bookingId, actionName, detail)} onSaveDetail={(bookingId, detail) => void saveBookingDetail(bookingId, detail)} filters={bookingFilters} onApplyFilters={setBookingFilters} onChangeMonth={setSelectedBookingMonth} onExport={downloadBookings} />
-      <ReservationSettingsManager settings={reservationSettings} onSave={saveReservationSettings} onRegisterSave={registerSave} />
-      <RentalGuideManager guide={guide} onSave={saveGuide} onRegisterSave={registerSave} />
-      <RentalCalendar bookings={calendarBookings} blocks={blocks} slots={slots} onBlock={addBlock} onDeleteBlock={deleteBlock} onSaveSlot={saveSlot} onRefresh={refreshAdminData} onRegisterSave={registerSave} />
-      <ScheduleImageImport onAnalyze={analyzeScheduleImage} onApply={applyImportedSchedule} />
-      <ClassContentManager
-        schedule={schedule}
-        definitions={definitions}
-        onAddSchedule={addSchedule}
-        onSaveSchedule={updateSchedule}
-        onDeleteSchedule={removeSchedule}
-        onAddDefinition={addDefinition}
-        onSaveDefinition={updateDefinition}
-        onDeleteDefinition={removeDefinition}
-        onRefresh={refreshAdminData}
-        onRegisterSave={registerSave}
-      />
-      <AdminAuditHistory />
-    </>}
+    <div className="admin-dashboard__workspace">
+      <AdminNavigation activeView={activeView} onChange={changeAdminView} />
+      <div className="admin-dashboard__content">
+        {error && <p className="admin-error" role="alert">{error}<button type="button" onClick={() => setError(undefined)}>닫기</button></p>}
+        {saveNotice && <p className="admin-save-notice" role="status">{saveNotice}</p>}
+
+        <AdminPanel view="overview" activeView={activeView}>
+          <div className="admin-dashboard__intro"><p className="rental-eyebrow">OPERATIONS</p><h1>공간 대관<br />운영</h1><p>무료 MVP 운영 화면입니다. 수업 예약 시스템은 연결하지 않습니다.</p></div>
+          <section className="admin-summary" aria-label="대관 요약">
+            <div><span>대기 신청</span><strong>{summary.pending}</strong></div><div><span>오늘 대관</span><strong>{summary.today}</strong></div><div><span>이번 달 운영</span><strong>{summary.month}</strong></div>
+          </section>
+          <AdminInsights />
+        </AdminPanel>
+
+        {shouldShowAdminDashboardLoading(loading, hasLoaded) ? <p className="admin-loading">운영 데이터를 불러오고 있습니다.</p> : <>
+          <AdminPanel view="bookings" activeView={activeView}>
+            <RentalBookingList bookings={bookings} selectedMonth={selectedBookingMonth} workingId={workingId} onAction={(bookingId, actionName, detail) => void action(bookingId, actionName, detail)} onSaveDetail={(bookingId, detail) => void saveBookingDetail(bookingId, detail)} filters={bookingFilters} onApplyFilters={setBookingFilters} onChangeMonth={setSelectedBookingMonth} onExport={downloadBookings} />
+          </AdminPanel>
+          <AdminPanel view="rental-calendar" activeView={activeView}>
+            <RentalCalendar bookings={calendarBookings} blocks={blocks} slots={slots} onBlock={addBlock} onDeleteBlock={deleteBlock} onSaveSlot={saveSlot} onRefresh={refreshAdminData} onRegisterSave={registerSave} />
+          </AdminPanel>
+          <AdminPanel view="classes" activeView={activeView}>
+            <ScheduleImageImport onAnalyze={analyzeScheduleImage} onApply={applyImportedSchedule} />
+            <ClassContentManager
+              schedule={schedule}
+              definitions={definitions}
+              onAddSchedule={addSchedule}
+              onSaveSchedule={updateSchedule}
+              onDeleteSchedule={removeSchedule}
+              onAddDefinition={addDefinition}
+              onSaveDefinition={updateDefinition}
+              onDeleteDefinition={removeDefinition}
+              onRefresh={refreshAdminData}
+              onRegisterSave={registerSave}
+            />
+          </AdminPanel>
+          <AdminPanel view="settings" activeView={activeView}>
+            <ReservationSettingsManager settings={reservationSettings} onSave={saveReservationSettings} onRegisterSave={registerSave} />
+            <RentalGuideManager guide={guide} onSave={saveGuide} onRegisterSave={registerSave} />
+            <AdminAuditHistory />
+          </AdminPanel>
+        </>}
+      </div>
+    </div>
   </main>;
 }

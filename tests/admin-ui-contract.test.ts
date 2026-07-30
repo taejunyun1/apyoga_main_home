@@ -45,3 +45,22 @@ it("keeps visit analytics and audit history separate from the core admin reload"
   expect(insights).toContain("loadAuditLogs");
   expect(source).not.toContain('request<{ events:');
 });
+
+it("groups the admin dashboard into five persistent menu panels", () => {
+  const source = readFileSync("src/features/admin/AdminRentalDashboard.tsx", "utf8");
+
+  expect(source).toContain("<AdminNavigation activeView={activeView}");
+  expect(source).toContain('<AdminPanel view="overview"');
+  expect(source).toContain('<AdminPanel view="bookings"');
+  expect(source).toContain('<AdminPanel view="rental-calendar"');
+  expect(source).toContain('<AdminPanel view="classes"');
+  expect(source).toContain('<AdminPanel view="settings"');
+  expect(source).toContain("<AdminInsights />");
+  expect(source).toContain("<RentalBookingList");
+  expect(source).toContain("<RentalCalendar");
+  expect(source).toContain("<ScheduleImageImport");
+  expect(source).toContain("<ClassContentManager");
+  expect(source).toContain("<ReservationSettingsManager");
+  expect(source).toContain("<RentalGuideManager");
+  expect(source).toContain("<AdminAuditHistory />");
+});
