@@ -13,32 +13,52 @@ function StudioLocation() {
         <h2 id="studio-location-title">스튜디오 위치</h2>
         <address>
           <strong>광주광역시 동구 문화전당로 29 (남동) 4층</strong>
-          <span>국립아시아문화전당 인근</span>
         </address>
+        <div className="studio-location__access">
+          <div>
+            <span>PARKING</span>
+            <p>양림공영주차장 · 2시간 무료 / 도보 약 8분<br />ACC 지하주차장 B구역 · 유료 / 도보 약 3분<br />남도주차장 · 유료 / 도보 약 2분</p>
+          </div>
+          <div>
+            <span>SUBWAY</span>
+            <p>문화전당역 1·2번 출구 · 도보 약 2분</p>
+          </div>
+        </div>
         <a className="text-link" href={naverMapUrl} target="_blank" rel="noopener noreferrer">
           네이버 지도에서 보기 <span aria-hidden="true">↗</span>
         </a>
       </div>
 
       <div className="studio-location__map" aria-hidden="true">
-        <svg viewBox="0 0 720 480" preserveAspectRatio="none">
+        <svg viewBox="0 0 720 306" preserveAspectRatio="none">
+          <g className="studio-location__blocks">
+            <path d="M0 0h190l-18 83L0 68Z" />
+            <path d="M206 0h184l-17 80-176 4Z" />
+            <path d="M410 0h310v64L516 97 397 76Z" />
+            <path d="M0 92l164 16-31 90L0 181Z" />
+            <path d="M189 105l177-6 18 81-213 17Z" />
+            <path d="M404 99l115 20 201-34v101l-297-10Z" />
+            <path d="M0 205l129 16L111 306H0Z" />
+            <path d="M158 220l236-21 26 107H136Z" />
+            <path d="M441 199l279 12v95H452Z" />
+          </g>
           <g className="studio-location__roads">
-            <path d="M-30 112 145 152 278 206 461 184 750 72" />
-            <path d="M26 438 192 308 278 206 262 78 278 -25" />
-            <path d="M138 -20 142 104 145 152 92 258 88 505" />
-            <path d="M360 -20 350 92 374 176 332 302 356 505" />
-            <path d="M552 -20 532 102 574 224 520 352 498 505" />
-            <path d="M-20 352 118 322 332 302 520 352 754 394" />
-            <path d="M424 480 426 362 461 184 650 164 754 196" />
+            <path d="M-20 74 172 96 383 88 520 109 748 64" />
+            <path d="M-20 194 141 210 398 190 748 204" />
+            <path d="M185 -16 172 96 141 210 128 322" />
+            <path d="M390 -16 383 88 398 190 430 322" />
+            <path d="M536 -16 520 109 498 190 482 322" />
+            <path className="studio-location__route" d="M58 306 141 210 286 142 383 88 520 109 664 80" />
           </g>
           <g className="studio-location__labels">
-            <text x="72" y="135">동구청</text>
-            <text x="306" y="68">금남로4가역</text>
-            <text x="458" y="410">국립아시아문화전당</text>
-            <text x="590" y="320">ACC 주차장</text>
+            <text x="52" y="58">동구청</text>
+            <text x="291" y="42">금남로4가역</text>
+            <text x="493" y="260">국립아시아문화전당</text>
+            <text x="600" y="164">ACC 주차장</text>
           </g>
-          <g className="studio-location__pin" transform="translate(420 226)">
-            <circle r="39" />
+          <g className="studio-location__pin" transform="translate(430 140)">
+            <circle className="studio-location__pin-ring" r="40" />
+            <circle r="27" />
             <text textAnchor="middle" y="4">A.P YOGA</text>
           </g>
         </svg>

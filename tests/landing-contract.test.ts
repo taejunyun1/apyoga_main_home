@@ -68,6 +68,10 @@ it("adds the studio location after the rental guide without a new section number
 
   expect(rental).toContain("STUDIO LOCATION");
   expect(rental).toContain("광주광역시 동구 문화전당로 29 (남동) 4층");
+  expect(rental).toContain("양림공영주차장");
+  expect(rental).toContain("ACC 지하주차장 B구역");
+  expect(rental).toContain("문화전당역 1·2번 출구");
+  expect(rental).not.toContain("국립아시아문화전당 인근");
   expect(rental).toContain("네이버 지도에서 보기");
   expect(rental).toContain('target="_blank"');
   expect(rental).not.toContain("05 / LOCATION");
@@ -80,6 +84,7 @@ it("styles the studio location with the existing landing tokens", () => {
   expect(css).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
   expect(css).toContain("background: var(--color-warm-gray);");
   expect(css).toContain(".studio-location__map { border-left: var(--line-ink);");
+  expect(css).toContain("aspect-ratio: 2.35 / 1;");
 });
 
 it("uses global mobile spacing tokens and avoids viewport-height media gaps", () => {
