@@ -27,9 +27,22 @@ import { adminRentalRequestEmail, applicantRentalEmail, type RentalEmailBooking 
 import { getReservationSettings } from "./reservation-settings";
 import { parseInteractionEvent, recordInteractionEvent } from "./analytics";
 import { handleAdminInsightsRequest } from "./routes/admin-insights";
+import {
+  clearLoginFailures,
+  getLoginLimit,
+  loginIdentifierHash,
+  recordLoginFailure,
+} from "./admin-login-rate-limit";
 
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status });
+}
+
+function loginLimitedResponse(retryAfterSeconds: number): Response {
+  return Response.json(
+    { error: "Too many login attempts", retryAfterSeconds },
+    { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
+  );
 }
 
 type ApiEnvironment = Env | D1Database;
@@ -53,9 +66,20 @@ async function handleAdminAuthRequest(request: Request, env: Env): Promise<Respo
   if (request.method === "POST" && url.pathname === "/api/admin/login") {
     const body = await request.json().catch(() => null);
     const input = body !== null && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
-    if (typeof input.username !== "string" || typeof input.password !== "string" || !await verifyAdminCredentials(input.username, input.password, env)) {
+    const username = typeof input.username === "string" ? input.username : "";
+    const password = typeof input.password === "string" ? input.password : "";
+    const identifierHash = await loginIdentifierHash(
+      request.headers.get("CF-Connecting-IP") ?? "unknown",
+      username,
+    );
+    const currentLimit = await getLoginLimit(env.DB, identifierHash);
+    if (currentLimit.limited) return loginLimitedResponse(currentLimit.retryAfterSeconds);
+    if (!await verifyAdminCredentials(username, password, env)) {
+      const nextLimit = await recordLoginFailure(env.DB, identifierHash);
+      if (nextLimit.limited) return loginLimitedResponse(nextLimit.retryAfterSeconds);
       return json({ error: "Invalid credentials" }, 401);
     }
+    await clearLoginFailures(env.DB, identifierHash);
     const session = await createAdminSession(env.DB);
     return new Response(JSON.stringify({ authenticated: true, expiresAt: session.expiresAt }), {
       status: 200,

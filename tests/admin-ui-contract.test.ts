@@ -64,3 +64,11 @@ it("groups the admin dashboard into five persistent menu panels", () => {
   expect(source).toContain("<RentalGuideManager");
   expect(source).toContain("<AdminAuditHistory />");
 });
+
+it("shows a neutral retry message when login attempts are limited", () => {
+  const source = readFileSync("src/features/admin/AdminLoginPage.tsx", "utf8");
+
+  expect(source).toContain("response.status === 429");
+  expect(source).toContain("로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.");
+  expect(source).not.toContain("retryAfterSeconds}초");
+});

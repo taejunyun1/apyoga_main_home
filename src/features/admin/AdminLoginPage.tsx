@@ -24,6 +24,9 @@ export function AdminLoginPage({ onAuthenticated }: AdminLoginPageProps) {
         credentials: "same-origin",
         body: JSON.stringify({ username, password }),
       });
+      if (response.status === 429) {
+        throw new Error("로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.");
+      }
       if (!response.ok) throw new Error("ID 또는 비밀번호를 확인해 주세요.");
       onAuthenticated();
     } catch (reason) {
