@@ -7,6 +7,12 @@ export function retentionCutoff(now = new Date()): string {
 export async function cleanupExpiredRecords(db: D1Database, now = new Date()): Promise<void> {
   const cutoff = retentionCutoff(now);
   await db.prepare(
+    "DELETE FROM admin_sessions WHERE expires_at <= ?",
+  ).bind(now.toISOString()).run();
+  await db.prepare(
+    "DELETE FROM admin_login_attempts WHERE updated_at < datetime(?, '-24 hours')",
+  ).bind(now.toISOString()).run();
+  await db.prepare(
     "DELETE FROM interaction_events WHERE created_at < datetime(?, '-180 days')",
   ).bind(now.toISOString()).run();
   await db.prepare(
