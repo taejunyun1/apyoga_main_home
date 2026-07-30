@@ -35,3 +35,13 @@ it("loads bookings for the selected calendar month and passes month navigation t
   expect(source).toContain("const [calendarBookings, setCalendarBookings]");
   expect(source).toContain("<RentalCalendar bookings={calendarBookings}");
 });
+
+it("keeps visit analytics and audit history separate from the core admin reload", () => {
+  const source = readFileSync("src/features/admin/AdminRentalDashboard.tsx", "utf8");
+  const insights = readFileSync("src/features/admin/AdminInsights.tsx", "utf8");
+
+  expect(source).toContain("<AdminInsights />");
+  expect(insights).toContain("loadAnalytics");
+  expect(insights).toContain("loadAuditLogs");
+  expect(source).not.toContain('request<{ events:');
+});

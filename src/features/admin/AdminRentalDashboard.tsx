@@ -18,6 +18,7 @@ import {
   type AdminSaveRegistration,
   type AdminSaveSection,
 } from "./admin-save-registry";
+import { AdminAuditHistory, AdminInsights } from "./AdminInsights";
 
 export const adminRentalActions = ["approve", "reject", "cancel", "complete", "block", "editSlot"] as const;
 
@@ -301,6 +302,7 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
     <section className="admin-summary" aria-label="대관 요약">
       <div><span>대기 신청</span><strong>{summary.pending}</strong></div><div><span>오늘 대관</span><strong>{summary.today}</strong></div><div><span>이번 달 운영</span><strong>{summary.month}</strong></div>
     </section>
+    <AdminInsights />
     {shouldShowAdminDashboardLoading(loading, hasLoaded) ? <p className="admin-loading">운영 데이터를 불러오고 있습니다.</p> : <>
       <RentalBookingList bookings={bookings} selectedMonth={selectedBookingMonth} workingId={workingId} onAction={(bookingId, actionName, detail) => void action(bookingId, actionName, detail)} onSaveDetail={(bookingId, detail) => void saveBookingDetail(bookingId, detail)} filters={bookingFilters} onApplyFilters={setBookingFilters} onChangeMonth={setSelectedBookingMonth} onExport={downloadBookings} />
       <ReservationSettingsManager settings={reservationSettings} onSave={saveReservationSettings} onRegisterSave={registerSave} />
@@ -319,6 +321,7 @@ export function AdminRentalDashboard({ onLogout }: AdminRentalDashboardProps) {
         onRefresh={refreshAdminData}
         onRegisterSave={registerSave}
       />
+      <AdminAuditHistory />
     </>}
   </main>;
 }
