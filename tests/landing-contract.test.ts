@@ -38,6 +38,23 @@ it("uses supplied photography instead of the placeholder on the landing page", (
   expect(Object.values(landingImages)).not.toContain("/images/ap-yoga-studio-placeholder.png");
 });
 
+it("uses four supplied images for the rental carousel", () => {
+  expect(landingImages.rental).toEqual([
+    { src: "/images/_IMG0183.jpg", alt: "따뜻한 테이블이 놓인 A.P YOGA 공간" },
+    { src: "/images/_IMG0270.jpg", alt: "넓게 비워진 A.P YOGA 요가 공간" },
+    { src: "/images/studio-main.jpg", alt: "채광이 들어오는 A.P YOGA 요가 공간" },
+    { src: "/images/_IMG0255.jpg", alt: "A.P YOGA의 주방 공간" },
+  ]);
+});
+
+it("gives rental photo controls accessible labels", () => {
+  const rental = readFileSync("src/components/RentalSection.tsx", "utf8");
+
+  expect(rental).toContain('aria-label="이전 공간 사진"');
+  expect(rental).toContain('aria-label="다음 공간 사진"');
+  expect(rental).toContain('aria-roledescription="carousel"');
+});
+
 it("keeps the schedule dialog animated while respecting reduced motion", () => {
   const css = readFileSync("src/styles/landing.css", "utf8");
 
