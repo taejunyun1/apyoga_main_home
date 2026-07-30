@@ -1,19 +1,60 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { landingImages } from "../content/siteContent";
 import { groupRentalGuide, usePublicRentalGuide } from "../features/public/rental-guide";
 import { cycleRentalPhoto, getRentalSwipeDirection } from "./rental-carousel";
+import { copyStudioAddress, studioAddress } from "./studio-address-copy";
 
 const naverMapUrl = "https://naver.me/5RhfKNtk";
 
 function StudioLocation() {
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  const copyResetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
+  }, []);
+
+  async function handleCopyAddress() {
+    if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
+
+    const copied = await copyStudioAddress();
+    setCopyStatus(copied ? "copied" : "error");
+
+    if (copied) {
+      copyResetTimer.current = setTimeout(() => setCopyStatus("idle"), 1500);
+    }
+  }
+
   return (
     <section className="studio-location" aria-labelledby="studio-location-title">
       <div className="studio-location__copy">
         <p className="studio-location__eyebrow">STUDIO LOCATION</p>
         <h2 id="studio-location-title">스튜디오 위치</h2>
-        <address>
-          <strong>광주광역시 동구 문화전당로 29 (남동) 4층</strong>
-        </address>
+        <div className="studio-location__address-row">
+          <address>
+            <strong>{studioAddress}</strong>
+          </address>
+          <button
+            className={`studio-location__copy-button studio-location__copy-button--${copyStatus}`}
+            type="button"
+            aria-label="스튜디오 주소 복사"
+            onClick={handleCopyAddress}
+          >
+            {copyStatus === "copied" ? "복사됨" : copyStatus === "error" ? "다시 시도" : (
+              <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                <rect x="4" y="1" width="7" height="7" fill="none" stroke="currentColor" />
+                <rect x="1" y="4" width="7" height="7" fill="var(--color-warm-gray)" stroke="currentColor" />
+              </svg>
+            )}
+          </button>
+          <span className="sr-only" aria-live="polite">
+            {copyStatus === "copied"
+              ? "주소가 복사되었습니다."
+              : copyStatus === "error"
+                ? "주소를 복사하지 못했습니다. 다시 시도해 주세요."
+                : ""}
+          </span>
+        </div>
         <div className="studio-location__access">
           <div>
             <span>PARKING</span>

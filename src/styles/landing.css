@@ -109,8 +109,14 @@
 .studio-location__copy { --studio-location-block-gap: clamp(1rem, 1.35vw, 1.4rem); display: flex; padding: clamp(1.5rem, 2.2vw, 2.5rem) var(--space-page-x); flex-direction: column; align-items: flex-start; row-gap: var(--studio-location-block-gap); }
 .studio-location__eyebrow { margin: 0; color: var(--color-sage); font-family: var(--font-display); font-size: .58rem; font-weight: 500; letter-spacing: .04em; }
 .studio-location h2 { margin: clamp(.4rem, 1vw, 1.1rem) 0 0; font-family: var(--font-display); font-size: clamp(2.6rem, 4.25vw, 4.8rem); font-weight: 400; letter-spacing: -.06em; line-height: .88; }
+.studio-location__address-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .75rem; }
+.studio-location__address-row address { min-width: 0; }
 .studio-location address { margin: 0; font-size: clamp(.7rem, .85vw, .82rem); font-style: normal; line-height: 1.5; }
 .studio-location address strong { font-weight: 500; }
+.studio-location__copy-button { display: inline-grid; min-width: 1.35rem; min-height: 1.35rem; flex: 0 0 auto; place-items: center; border: 0; padding: .15rem; background: transparent; color: var(--color-ink); font-family: var(--font-display); font-size: .5rem; letter-spacing: .01em; line-height: 1; }
+.studio-location__copy-button:focus-visible { outline: 0; box-shadow: 0 1px 0 var(--color-ink); }
+.studio-location__copy-button--copied { color: var(--color-sage); }
+.studio-location__copy-button--error { color: #a93e20; }
 .studio-location__access { display: grid; width: 100%; grid-template-columns: minmax(0, 1.25fr) minmax(9rem, .75fr); gap: clamp(1.5rem, 2.8vw, 3rem); margin: 0; border-top: 1px solid color-mix(in srgb, var(--color-ink) 38%, transparent); padding-top: .85rem; }
 .studio-location__access div { min-width: 0; }
 .studio-location__access div + div { margin-top: 0; }

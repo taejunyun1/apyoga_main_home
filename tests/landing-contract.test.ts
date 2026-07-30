@@ -65,15 +65,21 @@ it("keeps the rental guide collapsed behind an accessible toggle", () => {
 
 it("adds the studio location after the rental guide without a new section number", () => {
   const rental = readFileSync("src/components/RentalSection.tsx", "utf8");
+  const addressCopy = readFileSync("src/components/studio-address-copy.ts", "utf8");
 
   expect(rental).toContain("STUDIO LOCATION");
-  expect(rental).toContain("광주광역시 동구 문화전당로 29 (남동) 4층");
+  expect(rental).toContain("{studioAddress}");
+  expect(addressCopy).toContain("광주광역시 동구 문화전당로 29 (남동) 4층");
   expect(rental).toContain("양림공영주차장");
   expect(rental).toContain("ACC 지하주차장 B구역");
   expect(rental).toContain("문화전당역 1·2번 출구");
   expect(rental).not.toContain("국립아시아문화전당 인근");
   expect(rental).toContain("네이버 지도에서 보기");
   expect(rental).toContain('const naverMapUrl = "https://naver.me/5RhfKNtk"');
+  expect(rental).toContain('aria-label="스튜디오 주소 복사"');
+  expect(rental).toContain("copyStudioAddress");
+  expect(rental).toContain("복사됨");
+  expect(rental).toContain("다시 시도");
   expect(rental).toContain('target="_blank"');
   expect(rental).not.toContain("05 / LOCATION");
 });
@@ -87,6 +93,8 @@ it("styles the studio location with the existing landing tokens", () => {
   expect(css).toContain("--studio-location-block-gap:");
   expect(css).toContain("row-gap: var(--studio-location-block-gap);");
   expect(css).toContain(".studio-location__access div + div");
+  expect(css).toContain(".studio-location__address-row");
+  expect(css).toContain(".studio-location__copy-button");
   expect(css).toContain(".studio-location__map { border-left: var(--line-ink);");
   expect(css).toContain("aspect-ratio: 2.35 / 1;");
   expect(css).toContain("object-position: center 57%;");
