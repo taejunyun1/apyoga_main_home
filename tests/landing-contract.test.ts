@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { landingImages, landingSectionIds, menuItems } from "../src/content/siteContent";
 import {
@@ -86,6 +86,25 @@ it("styles the studio location with the existing landing tokens", () => {
   expect(css).toContain("background: var(--color-warm-gray);");
   expect(css).toContain(".studio-location__map { border-left: var(--line-ink);");
   expect(css).toContain("aspect-ratio: 2.35 / 1;");
+});
+
+it("uses a focused SVG map with only essential location landmarks", () => {
+  const mapPath = "public/images/studio-location-map.svg";
+
+  expect(existsSync(mapPath)).toBe(true);
+  if (!existsSync(mapPath)) return;
+
+  const rental = readFileSync("src/components/RentalSection.tsx", "utf8");
+  const map = readFileSync(mapPath, "utf8");
+
+  expect(rental).toContain('src="/images/studio-location-map.svg"');
+  expect(map).toContain("A.P YOGA");
+  expect(map).toContain("문화전당역 1·2번 출구");
+  expect(map).toContain("국립아시아문화전당");
+  expect(map).toContain('id="walking-route"');
+  expect(map).not.toContain("동구청");
+  expect(map).not.toContain("금남로4가역");
+  expect(map).not.toContain("ACC 주차장");
 });
 
 it("uses global mobile spacing tokens and avoids viewport-height media gaps", () => {

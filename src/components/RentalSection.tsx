@@ -30,38 +30,7 @@ function StudioLocation() {
       </div>
 
       <div className="studio-location__map" aria-hidden="true">
-        <svg viewBox="0 0 720 306" preserveAspectRatio="none">
-          <g className="studio-location__blocks">
-            <path d="M0 0h190l-18 83L0 68Z" />
-            <path d="M206 0h184l-17 80-176 4Z" />
-            <path d="M410 0h310v64L516 97 397 76Z" />
-            <path d="M0 92l164 16-31 90L0 181Z" />
-            <path d="M189 105l177-6 18 81-213 17Z" />
-            <path d="M404 99l115 20 201-34v101l-297-10Z" />
-            <path d="M0 205l129 16L111 306H0Z" />
-            <path d="M158 220l236-21 26 107H136Z" />
-            <path d="M441 199l279 12v95H452Z" />
-          </g>
-          <g className="studio-location__roads">
-            <path d="M-20 74 172 96 383 88 520 109 748 64" />
-            <path d="M-20 194 141 210 398 190 748 204" />
-            <path d="M185 -16 172 96 141 210 128 322" />
-            <path d="M390 -16 383 88 398 190 430 322" />
-            <path d="M536 -16 520 109 498 190 482 322" />
-            <path className="studio-location__route" d="M58 306 141 210 286 142 383 88 520 109 664 80" />
-          </g>
-          <g className="studio-location__labels">
-            <text x="52" y="58">동구청</text>
-            <text x="291" y="42">금남로4가역</text>
-            <text x="493" y="260">국립아시아문화전당</text>
-            <text x="600" y="164">ACC 주차장</text>
-          </g>
-          <g className="studio-location__pin" transform="translate(430 140)">
-            <circle className="studio-location__pin-ring" r="40" />
-            <circle r="27" />
-            <text textAnchor="middle" y="4">A.P YOGA</text>
-          </g>
-        </svg>
+        <img src="/images/studio-location-map.svg" alt="" loading="lazy" />
       </div>
     </section>
   );

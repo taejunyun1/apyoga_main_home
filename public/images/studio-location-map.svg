@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 306" role="img" aria-labelledby="title description">
+  <title id="title">A.P YOGA 오시는 길</title>
+  <desc id="description">문화전당역 1·2번 출구에서 A.P YOGA까지 이어지는 간략한 도보 지도</desc>
+  <rect width="720" height="306" fill="#ecece9"/>
+
+  <g fill="#f7f6f1" stroke="#cfd3c9" stroke-width="1">
+    <path d="M0 0h215l-18 74-58 9L0 62Z"/>
+    <path d="M236 0h194l-9 70-203 2Z"/>
+    <path d="M0 92l136 10-18 91L0 181Z"/>
+    <path d="M160 92l121-8 10 79-148 24Z"/>
+    <path d="M0 214l116 8-9 84H0Z"/>
+    <path d="M139 210l157-28 27 124H127Z"/>
+    <path d="M337 189l126-6 19 123H353Z"/>
+  </g>
+
+  <path d="M492 0H720V306H520l-11-88-45-80 18-72Z" fill="#e1e5da"/>
+  <path d="M531 25h160v108H554l-28-48Z" fill="#f4f3ed" stroke="#c8cec2"/>
+  <path d="M548 157h143v114H565l-29-58Z" fill="#f4f3ed" stroke="#c8cec2"/>
+
+  <g fill="none" stroke="#faf9f6" stroke-linecap="square">
+    <path d="M-16 80 148 89 299 77 453 83 736 50" stroke-width="24"/>
+    <path d="M-18 201 130 207 300 177 470 172 736 200" stroke-width="22"/>
+    <path d="M226-15 211 78 188 166 171 322" stroke-width="18"/>
+    <path d="M435-18 453 83 470 172 502 322" stroke-width="28"/>
+  </g>
+
+  <g fill="none" stroke="#9da795" stroke-width="1.2" opacity=".72">
+    <path d="M-16 80 148 89 299 77 453 83 736 50"/>
+    <path d="M-18 201 130 207 300 177 470 172 736 200"/>
+    <path d="M226-15 211 78 188 166 171 322"/>
+    <path d="M435-18 453 83 470 172 502 322"/>
+  </g>
+
+  <path d="M451-10 463 82 476 171 496 316" fill="none" stroke="#7f8b76" stroke-width="7"/>
+  <path id="walking-route" d="M455 96c-6 30-10 55-26 72-21 22-63 23-98 36" fill="none" stroke="#171717" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 7"/>
+
+  <g transform="translate(455 91)">
+    <circle r="17" fill="#faf9f6" stroke="#7f8b76" stroke-width="2"/>
+    <circle r="5" fill="#7f8b76"/>
+    <text x="0" y="38" fill="#171717" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="15" font-weight="600" text-anchor="middle">문화전당역</text>
+    <text x="0" y="55" fill="#65705e" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="12" text-anchor="middle">1·2번 출구</text>
+  </g>
+
+  <g transform="translate(318 209)">
+    <path d="M0-29c17 0 30 13 30 30 0 23-30 51-30 51S-30 24-30 1c0-17 13-30 30-30Z" fill="#7f8b76"/>
+    <circle cy="1" r="14" fill="#faf9f6"/>
+    <text x="0" y="5" fill="#171717" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="7.5" font-weight="700" text-anchor="middle">AP</text>
+    <text x="0" y="71" fill="#171717" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="16" font-weight="700" letter-spacing=".7" text-anchor="middle">A.P YOGA</text>
+  </g>
+
+  <g transform="translate(604 223)">
+    <path d="M-65-35h130v70H-65Z" fill="none" stroke="#aab2a3" stroke-width="1"/>
+    <path d="M-54-23h108M-54-8h108M-54 7h108M-54 22h108" stroke="#c3c9bd" stroke-width="1"/>
+    <text x="0" y="59" fill="#65705e" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="14" font-weight="600" text-anchor="middle">국립아시아문화전당</text>
+  </g>
+
+  <g transform="translate(351 173)">
+    <rect x="-34" y="-10" width="68" height="20" fill="#ecece9"/>
+    <text fill="#65705e" font-family="Arial, Apple SD Gothic Neo, sans-serif" font-size="11" letter-spacing=".4" text-anchor="middle">도보 약 2분</text>
+  </g>
+</svg>
