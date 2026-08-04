@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">A.P YOGA</title>
+  <circle cx="32" cy="32" r="31" fill="#FAF9F6"/>
+  <path d="M32 45C19 41 14 33 17 25c8 0 13 4 15 12" fill="#D97C59"/>
+  <path d="M32 45c13-4 18-12 15-20-8 0-13 4-15 12" fill="#7F8F7A"/>
+  <path d="M32 45c-7-8-7-17 0-24 7 7 7 16 0 24Z" fill="#FFD65A"/>
+  <path d="M32 21v25" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="#171717" stroke-width="1.5"/>
+</svg>
