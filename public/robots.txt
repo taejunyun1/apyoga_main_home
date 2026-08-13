@@ -3,4 +3,17 @@ Allow: /
 Disallow: /admin
 Disallow: /reservation/rental
 Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /reservation/rental
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /reservation/rental
+Disallow: /api/
+
 Sitemap: https://apyoga.co.kr/sitemap.xml

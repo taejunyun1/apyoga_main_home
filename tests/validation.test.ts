@@ -5,7 +5,7 @@ const validBooking = {
   name: " 김요가 ",
   phone: "010-1234-5678",
   email: "guest@example.com",
-  bookingDate: "2026-08-10",
+  bookingDate: "2099-08-10",
   timeSlotId: "morning",
   guestCount: 4,
   purpose: "워크숍",
@@ -19,7 +19,7 @@ describe("parseSpaceBooking", () => {
   it("accepts and normalizes a valid rental inquiry", () => {
     expect(parseSpaceBooking(validBooking)).toMatchObject({
       name: "김요가",
-      bookingDate: "2026-08-10",
+      bookingDate: "2099-08-10",
       timeSlotId: "morning",
       status: "pending",
     });

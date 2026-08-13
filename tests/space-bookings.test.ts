@@ -12,7 +12,7 @@ const booking = {
   name: "김요가",
   phone: "010-1234-5678",
   email: "guest@example.com",
-  bookingDate: "2026-08-10",
+  bookingDate: "2099-08-10",
   timeSlotId: "morning",
   guestCount: 4,
   purpose: "워크숍",
@@ -75,7 +75,7 @@ describe("space bookings", () => {
   });
 
   it("marks blocked time slots unavailable", async () => {
-    const availability = await getDateAvailability(dbWith(), "2026-08-10");
+    const availability = await getDateAvailability(dbWith(), "2099-08-10");
 
     expect(availability).toEqual([
       expect.objectContaining({ id: "morning", available: true }),
@@ -110,7 +110,7 @@ describe("space bookings", () => {
 
   it("returns date availability and conflict JSON from the public API", async () => {
     const availabilityResponse = await handleApiRequest(
-      new Request("https://example.test/api/space/availability/2026-08-10"),
+      new Request("https://example.test/api/space/availability/2099-08-10"),
       dbWith(),
     );
     const conflictResponse = await handleApiRequest(
@@ -122,7 +122,7 @@ describe("space bookings", () => {
     );
 
     expect(availabilityResponse.status).toBe(200);
-    expect(await availabilityResponse.json()).toEqual({ date: "2026-08-10", slots: expect.any(Array) });
+    expect(await availabilityResponse.json()).toEqual({ date: "2099-08-10", slots: expect.any(Array) });
     expect(conflictResponse.status).toBe(409);
     expect(await conflictResponse.json()).toEqual({ error: "이미 신청된 시간대입니다." });
   });

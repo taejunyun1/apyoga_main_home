@@ -22,11 +22,11 @@ it("connects robots to the canonical sitemap", () => {
 it("provides Korean local-business metadata without putting the street address in the title", () => {
   const html = readFileSync("index.html", "utf8");
 
-  expect(html).toContain("<title>A.P YOGA | 광주 동구 요가 스튜디오</title>");
+  expect(html).toContain("<title>A.P YOGA | 광주 원데이 요가·동구 요가 스튜디오</title>");
   expect(html).not.toContain("문화전당로 29</title>");
   expect(html).toContain('rel="canonical" href="https://apyoga.co.kr/"');
   expect(html).toContain('name="naver-site-verification" content="456b313b959b41f2a13d97e481cd9685d32df706"');
   expect(html).toContain('property="og:image" content="https://apyoga.co.kr/images/studio-main.jpg"');
   expect(html).toContain('type="application/ld+json"');
-  expect(html).toContain("전남광주통합특별시 동구 문화전당로 29 (남동) 4층");
+  expect(html).toContain('"streetAddress": "문화전당로 29 (남동) 4층"');
 });

@@ -35,7 +35,7 @@ export function StartHereSection({ content, reservationUrl, onOpenSchedule, sche
           <p>처음이어도 괜찮아요. 현재 수업을 확인하고, 내 몸에 맞는 수련을 살펴본 뒤 편하게 예약해요.</p>
         </div>
         <figure className="start-here__image">
-          <img src={landingImages.studio} alt="A.P YOGA 수련 공간" loading="lazy" />
+          <img src={landingImages.studio} alt="광주 문화전당역 인근 A.P YOGA 원데이 요가 수련 공간" loading="lazy" />
           <figcaption>AP<br />YOGA</figcaption>
         </figure>
       </div>
@@ -76,6 +76,27 @@ export function StartHereSection({ content, reservationUrl, onOpenSchedule, sche
           <small>예약으로 이동 ↗</small>
         </a>
       </div>
+      <section className="start-here__one-day" aria-labelledby="one-day-practice-title">
+        <div className="start-here__one-day-heading">
+          <p>ONE-DAY PRACTICE</p>
+          <h3 id="one-day-practice-title">광주 여행 중에도<br />하루 수련을 이어가세요.</h3>
+        </div>
+        <div className="start-here__one-day-detail">
+          <p>광주 여행 중 원데이 요가를 찾는 분도 A.P YOGA의 정규 수업에 참여할 수 있습니다. 하타·빈야사·인·이완과 명상 중 일정에 맞는 수련을 네이버에서 확인하세요.</p>
+          <dl>
+            <div><dt>LOCATION</dt><dd>국립아시아문화전당 인근<br />문화전당역 1·2번 출구에서 도보 약 4분</dd></div>
+            <div><dt>BOOKING</dt><dd>네이버에서 일정 확인 후 바로 예약</dd></div>
+          </dl>
+          <a
+            href={reservationUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => trackInteraction("naver_reservation", "start_here")}
+          >
+            원데이 요가 일정·예약 보기 <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
       <div id="start-here-class-preview" className={`start-here__class-preview${previewOpen ? " is-open" : ""}`} hidden={!previewOpen}>
         <div className="start-here__class-intro">
           <p>02 / CHOOSE</p>
