@@ -2,17 +2,22 @@
 
 무료 공간 대관 MVP입니다. 공개 랜딩·대관 신청과 `/admin` 대관 운영·수업 콘텐츠 관리를 포함하며, 기존 수업 예약/CRM은 연결하지 않습니다. 관리자는 `/admin`의 `수업 관리`에서 공개 주간 시간표와 수업 소개를 추가·수정·삭제할 수 있습니다. 시간표 사진을 올리면 분석 결과를 먼저 편집할 수 있으며, 확인 후 저장된 전체 시간표를 한 번에 교체할 수 있습니다.
 
+홈페이지와 공간 대관의 운영 기준 저장소입니다. 운영 구조, 데이터 위치, 이전 프로젝트에서 옮겨온 자료는 [프로젝트 인계 문서](docs/operations/project-handoff-2026-11-03.md)를 확인하세요.
+
 ## Development requirements
 
-Node.js 20 or later is required. The development baseline is Node 20 LTS, with
-Vite 6.3.5 (which supports Node 20) and Wrangler 4.38.0 (which supports Node
-18 or later) pinned in `package.json`.
+Use a Node.js version compatible with `package.json` and the dependency versions
+in `package-lock.json`. Run `npm ci` to install the locked dependencies.
 
-After provisioning the new `ap-yoga-space` D1 database, replace the placeholder
-`database_id` in `wrangler.toml` with the UUID returned by `wrangler d1 create
-ap-yoga-space`. The contract smoke check accepts that real UUID.
+The `wrangler.toml` database ID identifies the existing `ap-yoga-space` D1
+database. Do not replace it when working with the current production service.
 
 ## Preview-first release runbook
+
+The provisioning steps below are historical guidance for a new, isolated
+environment. The current `wrangler.toml` contains production routes, so
+`npm run deploy` can deploy to the live site. Do not run the provisioning or
+deployment commands against the existing service without a separate release plan.
 
 This project deliberately ships no credentials. Copy `.dev.vars.example` to a private `.dev.vars` for local development and fill the values only there. Never put an API key, password, or password hash in Git, `wrangler.toml`, browser code, or a support message.
 

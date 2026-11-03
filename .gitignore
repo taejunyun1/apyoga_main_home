@@ -6,6 +6,7 @@ dist/
 .playwright-cli/
 .superpowers/brainstorm/
 output/
+/backups/
 .DS_Store
 
 *.tsbuildinfo
